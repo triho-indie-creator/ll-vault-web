@@ -9,9 +9,9 @@ Overwritten each session; not a log.
 
 ## In progress
 
-- Milestone m1 (static site with privacy and support pages for Sticker Post). Done: T1 scaffold and data, T2 instruction layer, T3 core build (validation, URL contract, atomic output, sitemap, robots, headers; page modules render a basic frame). Next: T4 per-app pages, T5 home/site privacy/404, T6 local server and browser tests, T7 README and RELEASE.md.
+- Milestone m1 (static site with privacy and support pages for Sticker Post). Done: T1 scaffold and data, T2 instruction layer, T3 core build (validation, URL contract, atomic output, sitemap, robots, headers; page modules render a basic frame), T4 per-app privacy and support pages (full copy, TOC rail, shared parts in src/render/parts.mjs). Next: T5 home/site privacy/404, T6 local server and browser tests, T7 README and RELEASE.md.
 
 ## Notes for the next session
 
-- `npm run build` is the real build (T3). Page copy in `src/render/pages/*.mjs` is a first frame; T4 (app pages) and T5 (home, site privacy, 404) complete it.
+- `npm run build` is the real build (T3). App privacy and support pages are complete (T4); home, site privacy and 404 are still a first frame for T5.
 - `npm run dev` needs `scripts/serve.mjs` (T6). `npx playwright test` finds no tests until T6 adds `playwright.config.mjs` with `testDir: 'e2e'`.
