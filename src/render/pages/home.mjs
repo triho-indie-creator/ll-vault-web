@@ -1,4 +1,5 @@
-// / — studio name and the listed apps with their legal links. T5 completes it (AC20).
+// / — studio name and the listed apps (listed=true) with their legal links (AC20).
+// No about, blog or news section.
 import { html } from '../html.mjs';
 import { layout } from '../layout.mjs';
 
@@ -28,5 +29,8 @@ export function renderHome({ site, apps }) {
       ${list}
     </section>
   </div>`;
-  return layout({ site, main, title: '', footerCurrent: 'home' });
+  return layout({
+    site, main, title: '', footerCurrent: 'home',
+    description: `${site.siteName}: privacy policies and support for our apps.`,
+  });
 }

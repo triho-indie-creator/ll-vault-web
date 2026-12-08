@@ -1,4 +1,5 @@
-// /404.html — served by Pages for unknown paths. All links are root-absolute. T5 completes it (AC25).
+// /404.html — served by Pages for unknown paths. All links are root-absolute and there is
+// no meta refresh or automatic redirect (AC25).
 import { html } from '../html.mjs';
 import { layout } from '../layout.mjs';
 
