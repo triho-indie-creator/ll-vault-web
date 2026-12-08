@@ -13,7 +13,7 @@ export const STYLES = `
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);
   font:400 1.0625rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  overflow-wrap:break-word}
+  overflow-wrap:break-word;display:flex;flex-direction:column;min-height:100vh}
 a{color:var(--accent);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
@@ -38,7 +38,8 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius
 .appnav a:hover{background:var(--surface)}
 .appnav a[aria-current="page"]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
 .page{max-width:72rem;margin:0 auto;padding:var(--s6) var(--s5) var(--s8);
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "toc" "body";gap:var(--s5)}
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "toc" "body";gap:var(--s5);
+  width:100%;flex:1 0 auto;align-content:start}
 .page.single{grid-template-areas:"head" "body"}
 .head{grid-area:head}
 .toc{grid-area:toc}
@@ -116,7 +117,7 @@ li{margin-bottom:var(--s2)}
   .appnav a,.toc a{transition:color .15s ease-out,background-color .15s ease-out}
 }
 @media print{
-  body{background:var(--print-bg);color:var(--print-text);font-size:11pt}
+  body{background:var(--print-bg);color:var(--print-text);font-size:11pt;display:block;min-height:0}
   .skip,.appnav,.toc,.foot ul,.mark{display:none}
   .site,.foot,section+section{border-color:var(--print-text)}
   a,.updated time,.chip,.deadlines strong{color:var(--print-text)}

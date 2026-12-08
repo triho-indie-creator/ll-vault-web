@@ -12,8 +12,10 @@ import {
 } from './fixtures/studio.mjs';
 
 const size = (testInfo) => (testInfo.project.name.startsWith('mobile') ? 'mobile' : 'desktop');
+// scale 'css': one image pixel per CSS pixel, so a long mobile page stays a
+// reviewable image (390 px wide, a few thousand tall) instead of 1170 × 11000+.
 const shot = (page, testInfo, screen, state) => page.screenshot({
-  path: `.llstudio-ui/${screen}--${state}--${size(testInfo)}.png`, fullPage: true,
+  path: `.llstudio-ui/${screen}--${state}--${size(testInfo)}.png`, fullPage: true, scale: 'css',
 });
 
 async function noHorizontalScroll(page) {
@@ -161,9 +163,10 @@ test('screenshot app-privacy empty: no data and no outside services', async ({ p
 // ---------- screenshots: build output ----------
 
 test('screenshot build-output default, empty and error', async ({ page }, testInfo) => {
+  // Default = the committed data exactly as the owner builds it (Sticker Post only).
   const ok = buildProject({
-    apps: { stickerpost: stickerPost, 'pocket-tide': pocketTide },
-    published: '/stickerpost/privacy\n/stickerpost/support\n',
+    apps: { stickerpost: stickerPost },
+    published: readFileSync(path.join(repoRoot, 'published-urls.txt'), 'utf8'),
   });
   const empty = emptyStudio();
   const bad = buildProject({
@@ -175,6 +178,9 @@ test('screenshot build-output default, empty and error', async ({ page }, testIn
   });
   try {
     expect(ok.status, ok.stderr).toBe(0);
+    expect(ok.stdout).toContain(': 5 pages, sitemap.xml, robots.txt, _headers.');
+    expect(ok.stdout).toContain('Published URLs: 2 of 2 generated.');
+    expect(ok.stdout).not.toContain('Note:');
     expect(empty.status, empty.stderr).toBe(0);
     expect(bad.status).toBe(1);
     expect(bad.stderr).toContain('apps/stickerpost.json');

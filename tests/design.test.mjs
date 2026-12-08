@@ -164,3 +164,14 @@ test('design: the app privacy rail lists the seven sections in page order and ev
     assert.match(page, /<div class="summary" role="note" aria-labelledby="short">[\s\S]*<span class="chip">App Store privacy label: Data Not Collected<\/span>/);
   } finally { b.cleanup(); }
 });
+
+test('short pages keep the footer at the bottom of the window; print stays a plain block', () => {
+  // body is a full-height column and main.page takes the spare height, so the
+  // footer of the home and 404 pages sits at the bottom instead of mid-screen.
+  assert.match(rule(STYLES, 'body'), /display:flex;flex-direction:column;min-height:100vh/);
+  const page = rule(STYLES, '.page');
+  assert.match(page, /width:100%/, '.page must keep its full width inside the flex column');
+  assert.match(page, /flex:1 0 auto/);
+  assert.match(page, /align-content:start/, 'grid rows must not stretch to fill the spare height');
+  assert.match(rule(media('print'), 'body'), /display:block;min-height:0/);
+});
