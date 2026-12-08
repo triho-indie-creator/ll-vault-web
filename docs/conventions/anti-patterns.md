@@ -50,3 +50,4 @@ Format: ❌ wrong → ✅ right — why. Mechanical ones are enforced by `tests/
 None. Every rule in `tests/conventions.test.mjs` is at zero.
 
 ## Lessons accepted by the owner
+
