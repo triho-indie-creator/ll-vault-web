@@ -1,0 +1,6 @@
+# LL Studio (STORAGE_LAYOUT.md §5)
+.llstudio/state/
+.llstudio/cache/
+.llstudio/logs/
+.llstudio-artifacts/**/logs/
+.llstudio-ui/

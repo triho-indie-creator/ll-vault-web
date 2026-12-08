@@ -1,0 +1,60 @@
+# LL Studio project configuration. checks.* are run by the runtime, never by an agent.
+schemaVersion: 1
+id: proj_01m9a2czfn4awgxewac2j9g6b9
+name: LLVaultWeb
+type: other
+autonomyProfile: supervised
+checks:
+  install: null
+  build: null
+  lint: null
+  test: null
+  ui: null
+  uiTimeoutS: 600
+  testFilter: null
+  networkAllowedDomains: []
+  testReport: null
+  audit: null
+  sast: null
+git:
+  baseBranch: main
+  cleanupAfterMerge: true
+  releaseBranch: main
+  remote: null
+  integration: local
+gates:
+  baseline: enforce
+docs:
+  promote: true
+  specs: true
+artifacts:
+  commit: ref
+sandbox:
+  enabled: true
+  networkAllowedDomains: []
+  allowLocalBinding: true
+  extraDenyRead: []
+instructions: []
+agents:
+  bindings: {}
+deploy:
+  environments: {}
+discovery:
+  maxRounds: null
+product:
+  language: null
+quality:
+  profile: standard
+stack:
+  allow: []
+install:
+  enabled: null
+  browsers: true
+run:
+  dev: null
+  evidence: null
+visualReview:
+  enabled: true
+uiViewports: null
+concurrency:
+  maxParallel: null
