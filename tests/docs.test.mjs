@@ -96,3 +96,15 @@ test('docs: README and RELEASE name no seller and no address but the support one
     assert.deepEqual([...new Set(emails)].filter((e) => e !== site.supportEmail), [], name);
   }
 });
+
+test('docs (AC901): README has Run, Test and Build headings with the real commands', () => {
+  for (const [heading, cmd] of [['Run', 'npm run dev'], ['Test', 'npm test'], ['Build', 'npm run build']]) {
+    const m = readme.match(new RegExp(`^#{2,3} ${heading}\\s*$`, 'm'));
+    assert.ok(m, `README.md must have a "${heading}" heading`);
+    const rest = readme.slice(m.index + m[0].length);
+    const next = rest.search(/^#{2,3} /m);
+    const body = next < 0 ? rest : rest.slice(0, next);
+    assert.ok(body.includes(cmd), `"${heading}" section must show ${cmd}`);
+  }
+  assert.ok(JSON.parse(read('package.json')).scripts.dev, 'package.json must define the dev script');
+});

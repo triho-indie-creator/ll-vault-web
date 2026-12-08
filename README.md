@@ -37,6 +37,33 @@ Published URLs: 2 of 2 generated.
 `npm run build -- --root <dir> --out <dir>` builds another project folder into another output folder
 (the tests use this with fixtures in a temporary directory).
 
+### Run
+
+```sh
+npm install      # once, after a clean checkout (installs @playwright/test only)
+npm run dev      # builds dist/ and serves it at http://127.0.0.1:4173/
+```
+
+Open http://127.0.0.1:4173/, http://127.0.0.1:4173/stickerpost/privacy and
+http://127.0.0.1:4173/stickerpost/support. Stop the server with Ctrl+C.
+`PORT=8080 HOST=0.0.0.0 npm run dev` serves on another address.
+
+### Test
+
+```sh
+npm test                           # unit tests with node --test (no dependencies needed)
+npx playwright install chromium    # once, for the browser tests
+npx playwright test                # browser tests against the locally served dist/
+```
+
+### Build
+
+```sh
+npm run build    # writes the static site to dist/ (exit 1 and dist/ unchanged on bad data)
+```
+
+Deploy the contents of `dist/` to Cloudflare Pages; see [docs/RELEASE.md](docs/RELEASE.md).
+
 ## What the build writes
 
 | File in `dist/` | URL |
