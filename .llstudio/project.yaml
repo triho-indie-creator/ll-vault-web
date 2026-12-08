@@ -2,19 +2,39 @@
 schemaVersion: 1
 id: proj_01m9a2czfn4awgxewac2j9g6b9
 name: LLVaultWeb
-type: other
+type: web
 autonomyProfile: supervised
 checks:
   install: null
-  build: null
+  build:
+    - npm
+    - run
+    - build
   lint: null
-  test: null
-  ui: null
+  test:
+    - npm
+    - test
+  ui:
+    - npx
+    - playwright
+    - test
   uiTimeoutS: 600
-  testFilter: null
+  testFilter:
+    - node
+    - --test
+    - --test-reporter=spec
+    - --test-reporter-destination=stdout
+    - --test-reporter=junit
+    - --test-reporter-destination=.llstudio-test-report.xml
+    - "{files}"
   networkAllowedDomains: []
-  testReport: null
-  audit: null
+  testReport:
+    format: junit
+    path: .llstudio-test-report.xml
+  audit:
+    - npm
+    - audit
+    - --audit-level=high
   sast: null
 git:
   baseBranch: main
@@ -42,7 +62,7 @@ deploy:
 discovery:
   maxRounds: null
 product:
-  language: null
+  language: en
 quality:
   profile: standard
 stack:
@@ -51,7 +71,10 @@ install:
   enabled: null
   browsers: true
 run:
-  dev: null
+  dev:
+    - npm
+    - run
+    - dev
   evidence: null
 visualReview:
   enabled: true
