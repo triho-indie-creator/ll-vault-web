@@ -1,0 +1,5 @@
+# Cloudflare Pages project for llvault.com.
+# Static output only: no Functions, no R2 or KV bindings, no secrets.
+name = "llvault"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

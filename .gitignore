@@ -4,3 +4,13 @@
 .llstudio/logs/
 .llstudio-artifacts/**/logs/
 .llstudio-ui/
+
+# Build and test output
+node_modules/
+dist/
+dist.tmp-*
+coverage/
+test-results/
+playwright-report/
+.llstudio-test-report.xml
+.llstudio-tmp/

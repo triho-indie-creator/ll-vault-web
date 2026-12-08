@@ -1,0 +1,17 @@
+# Context
+
+Overwritten each session; not a log.
+
+## Waiting for the owner
+
+- 2026-12-08 — Before submitting Sticker Post: run the pre-submission checklist in `docs/RELEASE.md` (apps/stickerpost.json vs App Store Connect App Privacy, linked SDKs and PrivacyInfo.xcprivacy) and record `confirmed` in its table (AC14).
+- 2026-12-08 — Owner steps in `docs/RELEASE.md`: buy or move llvault.com to Cloudflare with auto-renew, create the Pages project, attach llvault.com and www, enable Email Routing and verify the destination mailbox, production deploy, then type the two Sticker Post URLs into App Store Connect by hand.
+
+## In progress
+
+- Milestone m1 (static site with privacy and support pages for Sticker Post). Done: T1 scaffold and data, T2 instruction layer, T3 core build (validation, URL contract, atomic output, sitemap, robots, headers), T4 per-app privacy and support pages, T5 home, site privacy and 404, T6 local Pages-like server (scripts/serve.mjs + pure logic in src/serve.mjs) and Playwright browser tests in e2e/, T7 README.md and docs/RELEASE.md (guarded by tests/docs.test.mjs). Nothing left in m1 except the owner's steps above.
+
+## Notes for the next session
+
+- `npm run build` is the real build (T3). All five page kinds are complete (T4, T5); copy follows the UX spec.
+- `npm run dev` builds and serves dist/ at http://127.0.0.1:4173/ (PORT/HOST override; `--dir`, `--headers` for tests). `npx playwright test` builds, starts the server on port 4173 (E2E_PORT overrides) and runs e2e/*.spec.mjs in projects mobile-390 and desktop.

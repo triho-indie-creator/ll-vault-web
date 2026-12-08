@@ -1,0 +1,19 @@
+{
+  "name": "llvault-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-dependency static site for llvault.com: per-app privacy and support pages.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.llstudio-test-report.xml \"tests/**/*.test.mjs\"",
+    "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.test.mjs\"",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}

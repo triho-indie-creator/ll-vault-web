@@ -1,0 +1,80 @@
+// The only layer that reads project files. Loads site.json, apps/*.json,
+// published-urls.txt and site/_headers, validates them and either returns the
+// data or throws a BuildFailure listing every problem found.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { BuildError, BuildFailure } from './errors.mjs';
+import { validateSite, validateApp, findDuplicateSlugs } from './validate.mjs';
+import { parsePublishedUrls } from './published-urls.mjs';
+
+export const SITE_FILE = 'site.json';
+export const APPS_DIR = 'apps';
+export const PUBLISHED_FILE = 'published-urls.txt';
+export const HEADERS_FILE = 'site/_headers';
+
+function readText(root, rel, errors) {
+  const abs = path.join(root, rel);
+  if (!existsSync(abs)) {
+    errors.push(new BuildError({ file: rel, message: 'is missing.' }));
+    return undefined;
+  }
+  try {
+    return readFileSync(abs, 'utf8');
+  } catch (err) {
+    errors.push(new BuildError({ file: rel, message: `cannot be read: ${err.message}` }));
+    return undefined;
+  }
+}
+
+function readJson(root, rel, errors) {
+  const text = readText(root, rel, errors);
+  if (text === undefined) return { ok: false };
+  try {
+    return { ok: true, value: JSON.parse(text) };
+  } catch (err) {
+    errors.push(new BuildError({ file: rel, field: '(json)', message: `is not valid JSON: ${err.message}` }));
+    return { ok: false };
+  }
+}
+
+/**
+ * @param {string} root project directory
+ * @returns {{ site: object, apps: object[], publishedUrls: { path: string, line: number }[], headers: string }}
+ */
+export function loadProject(root) {
+  const errors = [];
+
+  const siteJson = readJson(root, SITE_FILE, errors);
+  if (siteJson.ok) errors.push(...validateSite(siteJson.value, SITE_FILE));
+
+  const appsAbs = path.join(root, APPS_DIR);
+  const appFiles = existsSync(appsAbs)
+    ? readdirSync(appsAbs, { withFileTypes: true })
+      .filter((e) => e.isFile() && e.name.endsWith('.json'))
+      .map((e) => e.name)
+      .sort()
+    : [];
+  const loaded = [];
+  for (const name of appFiles) {
+    const rel = `${APPS_DIR}/${name}`;
+    const json = readJson(root, rel, errors);
+    if (!json.ok) continue;
+    errors.push(...validateApp(json.value, rel, name.slice(0, -'.json'.length)));
+    loaded.push({ file: rel, app: json.value });
+  }
+  errors.push(...findDuplicateSlugs(loaded));
+
+  const publishedText = readText(root, PUBLISHED_FILE, errors);
+  const published = publishedText === undefined ? { urls: [], errors: [] } : parsePublishedUrls(publishedText, PUBLISHED_FILE);
+  errors.push(...published.errors);
+
+  const headers = readText(root, HEADERS_FILE, errors);
+
+  if (errors.length > 0) throw new BuildFailure(errors);
+  return {
+    site: siteJson.value,
+    apps: loaded.map(({ file, app }) => ({ ...app, file })),
+    publishedUrls: published.urls,
+    headers,
+  };
+}

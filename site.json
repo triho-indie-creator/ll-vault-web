@@ -1,0 +1,12 @@
+{
+  "baseUrl": "https://llvault.com",
+  "siteName": "LLVault Studio",
+  "seller": "Tri Ho",
+  "country": "Vietnam",
+  "supportEmail": "support@llvault.com",
+  "responseTime": "2 business days",
+  "deletionAckTime": "2 business days",
+  "deletionCompleteTime": "20 days",
+  "consentWithdrawalTime": "15 days",
+  "privacyLastUpdated": "2026-12-08"
+}
