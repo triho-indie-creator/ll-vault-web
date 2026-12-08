@@ -8,7 +8,8 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
-  repoRoot, site, stickerPost, pocketTide, buildProject, emptyStudio, terminalPage,
+  repoRoot, site, stickerPost, pocketTide, pocketTideCollected, buildProject, emptyStudio,
+  collectedStudio, terminalPage,
 } from './fixtures/studio.mjs';
 
 const size = (testInfo) => (testInfo.project.name.startsWith('mobile') ? 'mobile' : 'desktop');
@@ -134,7 +135,6 @@ test('screenshot empty states of home, site privacy, not found and app support',
       ['home', 'index.html', /No apps are listed yet/],
       ['site-privacy', 'privacy/index.html', /No apps are listed yet/],
       ['not-found', '404.html', /There is no page at this address/],
-      ['app-support', 'pocket-tide/support/index.html', /keeps all of its data on your device/],
     ];
     for (const [screen, rel, text] of cases) {
       await page.setContent(b.read(rel));
@@ -142,6 +142,27 @@ test('screenshot empty states of home, site privacy, not found and app support',
       await noHorizontalScroll(page);
       await shot(page, testInfo, screen, 'empty');
     }
+    // A Data Not Collected app keeps the on-device sentence (its screenshot is the
+    // default state; the app-support empty state is the Data Collected app below).
+    await page.setContent(b.read('pocket-tide/support/index.html'));
+    await expect(page.getByText(/keeps all of its data on your device/).first()).toBeVisible();
+  } finally {
+    b.cleanup();
+  }
+});
+
+test('screenshot app-support empty: a Data Collected app points to its privacy policy', async ({ page }, testInfo) => {
+  const b = collectedStudio();
+  try {
+    expect(b.status, b.stderr).toBe(0);
+    await page.setContent(b.read('pocket-tide/support/index.html'));
+    const name = pocketTideCollected.name;
+    await expect(page.getByRole('heading', { level: 1, name: `${name} Support` })).toBeVisible();
+    await expect(page.getByText(`The data ${name} collects is listed in the ${name} privacy policy. You can ask us to delete it at any time.`)).toBeVisible();
+    await expect(page.getByRole('link', { name: `${name} privacy policy`, exact: true })).toHaveAttribute('href', '/pocket-tide/privacy/');
+    await expect(page.getByText(/keeps all of its data on your device/)).toHaveCount(0);
+    await noHorizontalScroll(page);
+    await shot(page, testInfo, 'app-support', 'empty');
   } finally {
     b.cleanup();
   }

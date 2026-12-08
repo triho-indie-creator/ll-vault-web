@@ -24,6 +24,25 @@ export const pocketTide = {
   children: 'Pocket Tide does not collect data from anyone, including children under 13. The app has no chat, no accounts, no public profiles and no advertising.',
 };
 
+/**
+ * The same app in a later version that declares 'Data Collected': the support
+ * page's empty state, where the on-device sentence is replaced by a pointer to
+ * the privacy policy (appSupport.data.collected, AC18).
+ */
+export const pocketTideCollected = {
+  ...pocketTide,
+  appPrivacyAnswer: 'Data Collected',
+  dataCollected: [
+    { category: 'Crash Data', purpose: 'App functionality', linkedToIdentity: false, usedForTracking: false },
+  ],
+};
+
+/** An unreleased studio whose only other app collects data (app-support empty state). */
+export const collectedStudio = () => buildProject({
+  apps: { stickerpost: { ...stickerPost, listed: false }, 'pocket-tide': pocketTideCollected },
+  published: '# URLs given to Apple\n/stickerpost/privacy\n/stickerpost/support\n',
+});
+
 /** Writes a project, runs the real CLI, returns its output and the dist dir. */
 export function buildProject({ apps, published = '', siteOverrides = {} }) {
   const p = makeProject({
