@@ -37,11 +37,11 @@ checks:
     - --audit-level=high
   sast: null
 git:
-  baseBranch: main
+  baseBranch: dev
   cleanupAfterMerge: true
   releaseBranch: main
-  remote: null
-  integration: local
+  remote: origin
+  integration: pull_request
 gates:
   baseline: enforce
 docs:
