@@ -1,0 +1,4 @@
+# URLs already given to Apple (App Store Connect). This list must only grow:
+# the build fails if any of these paths is no longer generated.
+/stickerpost/privacy
+/stickerpost/support

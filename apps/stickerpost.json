@@ -1,0 +1,16 @@
+{
+  "slug": "stickerpost",
+  "name": "Sticker Post",
+  "listed": true,
+  "lastUpdated": "2026-12-08",
+  "appPrivacyAnswer": "Data Not Collected",
+  "dataCollected": [],
+  "thirdParties": [
+    {
+      "name": "Apple StoreKit",
+      "purpose": "Handles the one-time, non-consumable in-app purchase. Apple processes the payment and keeps the purchase record with your Apple Account under Apple's own privacy policy."
+    }
+  ],
+  "retention": "Your progress is stored on your device only. Deleting Sticker Post from your device deletes all of its data. Your purchase stays with your Apple Account.",
+  "children": "Sticker Post does not collect data from anyone, including children under 13. The app has no chat, no public profiles and no named leaderboards."
+}
