@@ -4,12 +4,12 @@ Overwritten each session; not a log.
 
 ## Waiting for the owner
 
-- 2026-12-08 — Before submitting Sticker Post: confirm `apps/stickerpost.json` (appPrivacyAnswer, dataCollected, third parties) matches the App Privacy answer in App Store Connect and the SDKs in the build (AC14).
-- 2026-12-08 — Buy or move llvault.com to Cloudflare, create the Pages project, enable Email Routing for support@llvault.com (steps in `docs/RELEASE.md` once written).
+- 2026-12-08 — Before submitting Sticker Post: run the pre-submission checklist in `docs/RELEASE.md` (apps/stickerpost.json vs App Store Connect App Privacy, linked SDKs and PrivacyInfo.xcprivacy) and record `confirmed` in its table (AC14).
+- 2026-12-08 — Owner steps in `docs/RELEASE.md`: buy or move llvault.com to Cloudflare with auto-renew, create the Pages project, attach llvault.com and www, enable Email Routing and verify the destination mailbox, production deploy, then type the two Sticker Post URLs into App Store Connect by hand.
 
 ## In progress
 
-- Milestone m1 (static site with privacy and support pages for Sticker Post). Done: T1 scaffold and data, T2 instruction layer, T3 core build (validation, URL contract, atomic output, sitemap, robots, headers), T4 per-app privacy and support pages, T5 home, site privacy and 404, T6 local Pages-like server (scripts/serve.mjs + pure logic in src/serve.mjs) and Playwright browser tests in e2e/. Next: T7 README and RELEASE.md.
+- Milestone m1 (static site with privacy and support pages for Sticker Post). Done: T1 scaffold and data, T2 instruction layer, T3 core build (validation, URL contract, atomic output, sitemap, robots, headers), T4 per-app privacy and support pages, T5 home, site privacy and 404, T6 local Pages-like server (scripts/serve.mjs + pure logic in src/serve.mjs) and Playwright browser tests in e2e/, T7 README.md and docs/RELEASE.md (guarded by tests/docs.test.mjs). Nothing left in m1 except the owner's steps above.
 
 ## Notes for the next session
 
