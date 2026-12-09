@@ -1,5 +1,7 @@
 # ADR-0007: CSS-only motion with a no-JS pause checkbox
 
+> **Amended 2026-12-09 (owner decision):** the pause checkbox was removed; animation always runs under `prefers-reduced-motion: no-preference`. The CSS-only, transform/opacity-only and reduced-motion parts of this decision still hold.
+
 **Status:** Accepted (2026-12-08, approved with the plan of workflow wf_01m9b21xha1mx4ghb8t0eytqec)
 **Date:** 2026-12-08
 **Deciders:** planner (LL Studio workflow wf_01m9b21xha1mx4ghb8t0eytqec), Product Owner via plan approval

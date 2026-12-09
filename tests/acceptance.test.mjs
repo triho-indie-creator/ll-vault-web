@@ -549,7 +549,9 @@ test('[AC22] sitemap.xml is valid XML with absolute https URLs of public pages o
   try {
     const locs = [...c.read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     for (const l of locs) assert.ok(l.startsWith(`${committedSite.baseUrl}/`) && l.startsWith('https://'), l);
-    assert.ok(locs.includes(`${committedSite.baseUrl}/stickerpost/privacy/`));
+    // In the sitemap only while the owner has Sticker Post listed (released).
+    const { listed } = JSON.parse(readFileSync(path.join(repoRoot, 'apps/stickerpost.json'), 'utf8'));
+    assert.equal(locs.includes(`${committedSite.baseUrl}/stickerpost/privacy/`), listed);
   } finally {
     c.cleanup();
   }

@@ -58,7 +58,13 @@ test('[AC19] the Sticker Post support page shows the support mailto link and a l
 
 test('[AC26] clicking Sticker Post privacy on the home page opens its privacy page; an unknown path shows the 404 page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Privacy policy for Sticker Post/ }).click();
+  // Until Sticker Post is released (listed=false) the home page does not link to it;
+  // the URL given to Apple still opens directly.
+  if (stickerPost.listed) await page.getByRole('link', { name: /Privacy policy for Sticker Post/ }).click();
+  else {
+    await expect(page.getByRole('link', { name: /for Sticker Post/ })).toHaveCount(0);
+    await page.goto('/stickerpost/privacy/');
+  }
   await expect(page).toHaveURL(/\/stickerpost\/privacy\/?$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sticker Post Privacy Policy' })).toBeVisible();
 
@@ -121,7 +127,7 @@ test('screenshot not-found default', async ({ page }, testInfo) => {
   const r = await page.goto('/sticker-post');
   expect(r.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Privacy policy for Sticker Post/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Privacy policy for Sticker Post/ })).toHaveCount(stickerPost.listed ? 1 : 0);
   await shot(page, testInfo, 'not-found', 'default');
 });
 
@@ -201,7 +207,9 @@ test('screenshot build-output default, empty and error', async ({ page }, testIn
     expect(ok.status, ok.stderr).toBe(0);
     expect(ok.stdout).toContain(': 5 pages, sitemap.xml, robots.txt, _headers.');
     expect(ok.stdout).toContain('Published URLs: 2 of 2 generated.');
-    expect(ok.stdout).not.toContain('Note:');
+    // An unlisted (unreleased) app is reported with a note; a listed one is not.
+    if (stickerPost.listed) expect(ok.stdout).not.toContain('Note:');
+    else expect(ok.stdout).toContain('Note: apps/stickerpost.json has listed=false');
     expect(empty.status, empty.stderr).toBe(0);
     expect(bad.status).toBe(1);
     expect(bad.stderr).toContain('apps/stickerpost.json');

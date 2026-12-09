@@ -1,0 +1,146 @@
+// Products that live on their own website (products/<slug>.json): validation, the home
+// page card with outside links, and the rule that no page or sitemap entry is generated.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { build, BuildFailure } from '../src/build.mjs';
+import { validateProduct, isHttpsUrl } from '../src/data/validate.mjs';
+import { PRODUCT_ART, VALUE_ICONS, appIcon, plainArt } from '../src/render/art/products.mjs';
+import { repoRoot, makeProject } from './helpers/fixture.mjs';
+
+const productFixture = (overrides = {}) => ({
+  slug: 'moss-garden',
+  name: 'Moss Garden',
+  listed: true,
+  kind: 'Game',
+  tagline: 'Grow a quiet garden',
+  description: 'Plant moss, water it and watch a small garden grow day by day.',
+  platforms: ['Web', 'iPhone'],
+  highlights: ['Free to play'],
+  links: [
+    { label: 'Play in your browser', url: 'https://moss.example.com/play/' },
+    { label: 'Privacy policy', url: 'https://moss.example.com/privacy/' },
+  ],
+  ...overrides,
+});
+
+const fields = (errors) => errors.map((e) => e.field);
+const mainOf = (markup) => /<main[^>]*>([\s\S]*?)<\/main>/.exec(markup)[1];
+
+function buildWith(product, name = 'moss-garden') {
+  const p = makeProject();
+  p.write(`products/${name}.json`, product);
+  return p;
+}
+
+test('products: isHttpsUrl accepts only absolute https URLs', () => {
+  assert.ok(isHttpsUrl('https://example.com/'));
+  assert.ok(isHttpsUrl('https://apps.apple.com/app/id1'));
+  for (const bad of ['http://example.com/', '/play/', 'example.com', 'https://', 'https://a b.com', 'javascript:alert(1)', 5, null]) {
+    assert.ok(!isHttpsUrl(bad), String(bad));
+  }
+});
+
+test('products: a complete file is valid; every broken field is named', () => {
+  assert.deepEqual(validateProduct(productFixture(), 'products/moss-garden.json', 'moss-garden'), []);
+  const check = (overrides) => fields(validateProduct(productFixture(overrides), 'products/moss-garden.json', 'moss-garden'));
+  assert.deepEqual(check({ slug: 'Moss_Garden' }), ['slug']);
+  assert.deepEqual(check({ slug: 'moss' }), ['slug']);
+  assert.deepEqual(check({ name: '' }), ['name']);
+  assert.deepEqual(check({ listed: 'yes' }), ['listed']);
+  assert.deepEqual(check({ platforms: [] }), ['platforms']);
+  assert.deepEqual(check({ highlights: ['ok', ''] }), ['highlights[1]']);
+  assert.deepEqual(check({ links: [] }), ['links']);
+  assert.deepEqual(check({ links: [{ label: 'Site', url: 'http://moss.example.com/' }] }), ['links[0].url']);
+  assert.deepEqual(check({ links: [{ url: 'https://moss.example.com/' }] }), ['links[0].label']);
+  assert.deepEqual(check({ art: 7 }), ['art']);
+  assert.deepEqual(fields(validateProduct([], 'products/x.json', 'x')), ['(root)']);
+});
+
+test('products: a bad product file stops the build, names file and field, and leaves dist/ untouched', () => {
+  for (const [product, expected] of [
+    [productFixture({ links: [{ label: 'Site', url: 'moss.example.com' }] }), 'products/moss-garden.json: links[0].url:'],
+    [productFixture({ art: 'dragon' }), 'products/moss-garden.json: art: "dragon" is not a known drawing.'],
+  ]) {
+    const p = buildWith(product);
+    try {
+      assert.throws(() => build({ root: p.root, outDir: p.dist }), (err) => {
+        assert.ok(err instanceof BuildFailure);
+        assert.ok(err.errors.some((e) => e.format().includes(expected)), err.errors.map((e) => e.format()).join('\n'));
+        return true;
+      });
+      assert.ok(!existsSync(p.dist), 'dist/ not written');
+    } finally { p.cleanup(); }
+  }
+});
+
+test('products: a listed product is a home card with escaped text and outside https links; no page, no sitemap entry', () => {
+  const p = buildWith(productFixture({ tagline: 'Grow <b>moss</b> & more' }));
+  try {
+    build({ root: p.root, outDir: p.dist });
+    const main = mainOf(readFileSync(path.join(p.dist, 'index.html'), 'utf8'));
+    const card = main.slice(main.indexOf('<li class="feature">'), main.indexOf('class="cards"'));
+    assert.match(card, /<p class="kind">Game · Web, iPhone<\/p>\s*<h3>Moss Garden<\/h3>/);
+    assert.match(card, /Grow &lt;b&gt;moss&lt;\/b&gt; &amp; more/);
+    assert.match(card, /<a class="pill solid" href="https:\/\/moss\.example\.com\/play\/" rel="noopener">Play in your browser<span class="sr-only"> for Moss Garden<\/span>/);
+    assert.match(card, /<a class="pill" href="https:\/\/moss\.example\.com\/privacy\/" rel="noopener">Privacy policy<span class="sr-only"> for Moss Garden<\/span>/);
+    assert.match(card, /<svg viewBox="0 0 400 300" aria-hidden="true" focusable="false">/, 'plain drawing when art is not set');
+    assert.doesNotMatch(card, /target=/, 'outside links open in the same tab');
+    assert.ok(main.indexOf('class="features"') < main.indexOf('class="cards"'), 'products first, then the apps');
+    assert.ok(!existsSync(path.join(p.dist, 'moss-garden')), 'no page is generated for a product');
+    assert.doesNotMatch(readFileSync(path.join(p.dist, 'sitemap.xml'), 'utf8'), /moss/);
+  } finally { p.cleanup(); }
+});
+
+test('products: listed=false keeps a product off the home page', () => {
+  const p = buildWith(productFixture({ listed: false }));
+  try {
+    build({ root: p.root, outDir: p.dist });
+    const home = readFileSync(path.join(p.dist, 'index.html'), 'utf8');
+    assert.doesNotMatch(home, /Moss Garden|class="features"/);
+  } finally { p.cleanup(); }
+});
+
+test('products: the committed Genlar card links to genlar.app and the App Store', () => {
+  const genlar = JSON.parse(readFileSync(path.join(repoRoot, 'products/genlar.json'), 'utf8'));
+  assert.deepEqual(validateProduct(genlar, 'products/genlar.json', 'genlar'), []);
+  assert.ok(genlar.art in PRODUCT_ART);
+  const urls = genlar.links.map((l) => l.url);
+  for (const u of ['https://genlar.app/', 'https://genlar.app/play/', 'https://genlar.app/privacy/']) assert.ok(urls.includes(u), u);
+  assert.ok(urls.some((u) => u.startsWith('https://apps.apple.com/app/id')), 'App Store link');
+});
+
+test('products: every drawing is decorative inline SVG painted only by classes that styles.mjs defines', () => {
+  const css = readFileSync(path.join(repoRoot, 'src/render/styles.mjs'), 'utf8');
+  const all = [...Object.values(PRODUCT_ART), ...Object.values(VALUE_ICONS), appIcon, plainArt].map((f) => String(f()));
+  for (const svg of all) {
+    assert.match(svg, /^<svg viewBox="[^"]+" aria-hidden="true" focusable="false">/);
+    assert.doesNotMatch(svg, /role="img"|<title|<use\b|<image\b|url\(|\s(?:href|src|fill|stroke|style)=/);
+    for (const m of svg.matchAll(/class="([^"]+)"/g)) {
+      for (const c of m[1].split(/\s+/)) assert.match(css, new RegExp(`\\.${c}(?![\\w-])`), `.${c} has a rule in styles.mjs`);
+    }
+  }
+});
+
+test('home: the "Latest release" pill names the first shown product, escaped, and is absent when nothing is shown', () => {
+  const p = buildWith(productFixture({ name: 'Moss <Garden>' }));
+  try {
+    build({ root: p.root, outDir: p.dist });
+    const main = mainOf(readFileSync(path.join(p.dist, 'index.html'), 'utf8'));
+    const pill = /<a class="latest" href="#apps">[\s\S]*?<\/a>/.exec(main)[0];
+    assert.match(pill, /Latest release/);
+    assert.match(pill, /Moss &lt;Garden&gt;/);
+    assert.match(pill, /Grow a quiet garden/);
+  } finally {
+    p.cleanup();
+  }
+  const empty = makeProject();
+  empty.write('apps/puzzle-garden.json', { ...JSON.parse(readFileSync(path.join(empty.root, 'apps/puzzle-garden.json'), 'utf8')), listed: false });
+  try {
+    build({ root: empty.root, outDir: empty.dist });
+    assert.ok(!readFileSync(path.join(empty.dist, 'index.html'), 'utf8').includes('class="latest"'));
+  } finally {
+    empty.cleanup();
+  }
+});

@@ -2,6 +2,7 @@
 // match the app's App Store privacy label; the only date shown is 'Last updated'.
 import { html } from '../html.mjs';
 import { layout, lastUpdated } from '../layout.mjs';
+import { guardRivet } from '../art/products.mjs';
 import { mailto, deadlineList } from '../parts.mjs';
 
 const NOT_COLLECTED = 'Data Not Collected';
@@ -46,6 +47,7 @@ function thirdPartiesSection(app) {
 export function renderAppPrivacy({ site, app }) {
   const notCollected = app.appPrivacyAnswer === NOT_COLLECTED;
   const main = html`
+  <div class="head-art">${guardRivet()}</div>
   <div class="head">
     <p class="eyebrow">${app.name}</p>
     <h1>${app.name} Privacy Policy</h1>
@@ -110,6 +112,7 @@ export function renderAppPrivacy({ site, app }) {
     </section>
   </div>`;
   return layout({
+    path: `/${app.slug}/privacy/`,
     site, app, current: 'privacy', main, noindex: !app.listed, mainClass: 'page',
     title: `${app.name} Privacy Policy`,
     description: notCollected

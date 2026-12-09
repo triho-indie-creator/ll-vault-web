@@ -3,6 +3,7 @@
 // only for apps whose App Store label is "Data Not Collected".
 import { html } from '../html.mjs';
 import { layout } from '../layout.mjs';
+import { helpRivet } from '../art/products.mjs';
 import { mailto, deadlineList } from '../parts.mjs';
 
 function yourData(app) {
@@ -15,6 +16,7 @@ function yourData(app) {
 /** @returns {string} */
 export function renderAppSupport({ site, app }) {
   const main = html`
+  <div class="head-art">${helpRivet()}</div>
   <div class="head">
     <p class="eyebrow">${app.name}</p>
     <h1>${app.name} Support</h1>
@@ -44,6 +46,7 @@ export function renderAppSupport({ site, app }) {
     <p><a class="tap" href="/${app.slug}/privacy/">Read the ${app.name} privacy policy</a></p>
   </div>`;
   return layout({
+    path: `/${app.slug}/support/`,
     site, app, current: 'support', main, noindex: !app.listed,
     title: `${app.name} Support`,
     description: `Contact ${app.name} support, and ask for your data to be deleted or your consent withdrawn.`,

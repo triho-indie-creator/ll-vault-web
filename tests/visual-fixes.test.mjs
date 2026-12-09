@@ -72,14 +72,6 @@ test('404: "Go to the home page" is the ink pill, plain black in print', () => {
   assert.match(declsFor(print, '.lost .cta'), /background:none;color:var\(--print-text\)/);
 });
 
-test('pause switch: checked state shows at once (knob right, warm label) with no transition on the switch', () => {
-  assert.match(declsFor(STYLES, '.pause-input:checked~.motion-wrap>.motion-bar>.pause-label>.sw::after'), /transform:translateX\(16px\)/);
-  assert.match(declsFor(STYLES, '.pause-input:checked~.motion-wrap>.motion-bar>.pause-label'), /background:var\(--surface-warm\)/);
-  for (const sel of ['.pause-label', '.pause-label .sw', '.pause-label .sw::after']) {
-    assert.doesNotMatch(declsFor(STYLES, sel), /transition/, `${sel} has no transition`);
-  }
-});
-
 test('rail jumps: every section, the first included, lands its heading --s5 below the top; smooth scroll only on home', () => {
   const section = declsFor(STYLES, '.body section');
   assert.match(section, /scroll-margin-top:var\(--s5\)/);

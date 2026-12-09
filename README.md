@@ -142,6 +142,28 @@ review. With `"listed": false`:
 
 On release, set `"listed": true` and build again. It is a one-field change with no code change.
 
+## `products/<slug>.json`: products with their own website
+
+A product that lives on its own website (first one: Genlar, on genlar.app) gets a card on the home page with
+outside links. The build generates **no page** and no sitemap entry for it; its privacy policy and support stay
+on its own site. The folder is optional.
+
+| Field | Example | Meaning |
+|---|---|---|
+| `slug` | `genlar` | Lowercase letters, digits and `-`; must equal the file name. |
+| `name` | `Genlar` | Card heading. |
+| `listed` | `true` | `false` keeps the card off the home page. |
+| `kind` | `Game` | Small label above the name, followed by the platforms. |
+| `tagline` | `Cute creature breeding in a whole galaxy` | One bold line under the name. |
+| `description` | (two sentences) | Short pitch. Do not use the words the home page bans (see `docs/specs/home-and-site-pages`). |
+| `platforms` | `["Web", "iPhone", "iPad"]` | At least one. |
+| `highlights` | `["Free to play", "No ads"]` | Small chips; may be empty. Only write what is true today. |
+| `art` | `hatchling` | Optional. Names a drawing in `src/render/art/products.mjs`; leave out for the plain icon. |
+| `links[].label` | `Play in your browser` | Link text. The first link is the main (filled) button. |
+| `links[].url` | `https://genlar.app/play/` | Absolute `https://` URL. Links open in the same tab. |
+
+A bad value stops the build with `products/<slug>.json: <field>: …`, like any other data file.
+
 ## `published-urls.txt`: URLs given to Apple must keep working
 
 `published-urls.txt` lists every path already typed into App Store Connect (or given out anywhere else),

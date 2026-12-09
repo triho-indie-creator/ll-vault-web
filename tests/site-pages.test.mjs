@@ -55,7 +55,8 @@ test('home (AC20): no about, blog or news section', () => {
   try {
     const main = mainOf(b.read('index.html'));
     const headings = [...main.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => textOf(m[2]));
-    assert.deepEqual(headings, ['LLVault Studio', 'The drawing office', 'The assembly line', 'Quality control', 'Shipping dock', 'Apps', 'Puzzle Garden']);
+    assert.deepEqual(headings, ['LLVault Studio', 'The drawing office', 'The assembly line', 'Quality control', 'Shipping dock', 'Apps and games', 'Puzzle Garden',
+      'Three promises', 'Private by default', 'Light and fast', 'A person replies', 'Questions? Write to us.']);
     assert.doesNotMatch(textOf(b.read('index.html')), /\b(about|blog|news)\b/i);
   } finally {
     b.cleanup();
@@ -167,7 +168,8 @@ test('404 (AC25): exists at the root, links home, lists listed apps and has no m
     assert.match(page, /href="\/puzzle-garden\/privacy\/"/);
     assert.doesNotMatch(page, /trail-notes/);
     for (const m of page.matchAll(/href="([^"]*)"/g)) {
-      assert.ok(/^(\/|#|mailto:)/.test(m[1]), `404 link ${m[1]} is root-absolute`);
+      // data: is the inline tab icon; like a root-absolute path it resolves the same at any depth.
+      assert.ok(/^(\/|#|mailto:|data:)/.test(m[1]), `404 link ${m[1]} is root-absolute`);
     }
   } finally {
     b.cleanup();
@@ -187,8 +189,10 @@ test('build (AC1): the CLI with the committed data exits 0 and writes all eight 
     assert.equal(r.status, 0, r.stderr);
     for (const f of AC1_FILES) assert.ok(existsSync(path.join(dist, f)), `dist/${f}`);
     const home = readFileSync(path.join(dist, 'index.html'), 'utf8');
-    assert.match(home, /href="\/stickerpost\/privacy\/"/);
-    assert.match(home, /href="\/stickerpost\/support\/"/);
+    // Sticker Post is on the home page only while the owner has it listed (released).
+    const { listed } = JSON.parse(readFileSync(path.join(repoRoot, 'apps/stickerpost.json'), 'utf8'));
+    assert.equal(/href="\/stickerpost\/privacy\/"/.test(home), listed);
+    assert.equal(/href="\/stickerpost\/support\/"/.test(home), listed);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

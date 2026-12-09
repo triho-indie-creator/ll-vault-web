@@ -32,19 +32,19 @@ function storySections(main) {
   return [...main.matchAll(/<section class="story[^"]*"[^>]*>([\s\S]*?)<\/section>/g)];
 }
 
-test('[AC12] main holds the hero (h1 site name + mascot), the pause control, 3–5 stories, then Apps, in that order', () => {
+test('[AC12] main holds the hero (h1 site name + mascot), the running band, 3–5 stories, then Apps, in that order', () => {
   const main = mainOf(home);
   const h1 = main.indexOf('<h1>');
   const mascot = main.indexOf('aria-labelledby="rivet-t"');
-  const pause = main.indexOf('id="motion-pause"');
+  const pause = main.indexOf('<div class="marquee">');
   const stories = storySections(main);
   const apps = main.indexOf('<section class="apps" id="apps"');
   assert.ok(h1 >= 0 && mascot > h1, 'h1 then the mascot SVG in the hero');
   assert.equal(textOf(/<h1>([\s\S]*?)<\/h1>/.exec(main)[1]), 'LLVault Studio');
   assert.ok(main.includes(`<title id="rivet-t">${MASCOT_TITLE}</title>`), 'mascot has its title');
-  assert.ok(pause > mascot, 'pause control after the hero');
+  assert.ok(pause > mascot, 'running band after the hero');
   assert.ok(stories.length >= 3 && stories.length <= 5, `${stories.length} story sections`);
-  assert.ok(pause < stories[0].index, 'pause control before the first animated scene');
+  assert.ok(pause < stories[0].index, 'running band before the first station');
   assert.ok(apps > stories.at(-1).index, 'Apps after the last story');
   assert.equal(main.match(/<h1\b/g).length, 1, 'one h1');
 });
@@ -61,17 +61,14 @@ test('[AC12] each story section has exactly one h2 and one inline SVG scene with
   });
 });
 
-test('[AC12] the pause control is a native checkbox with a visible label, a sibling before every story, no form or script', () => {
+// Owner decision 2026-12-09: the scenes always run; the 'Pause animation' control is gone.
+test('the home page has no pause control, form or script; the running band repeats its list once, hidden from assistive technology', () => {
   const main = mainOf(home);
-  assert.match(main, /<input class="pause-input" type="checkbox" id="motion-pause">/);
-  assert.match(main, /<label class="pause-label" for="motion-pause">[\s\S]*?Pause animation<\/label>/);
-  assert.doesNotMatch(home, /<form\b|<script\b/i);
-  // Direct child of <main>: nothing between it and the stories opens an element that closes after them.
-  const afterInput = main.slice(main.indexOf('id="motion-pause"'));
-  const beforeFirstStory = afterInput.slice(0, afterInput.indexOf('<section class="story'));
-  const opens = (beforeFirstStory.match(/<div\b/g) || []).length;
-  const closes = (beforeFirstStory.match(/<\/div>/g) || []).length;
-  assert.equal(opens, closes, 'the checkbox and the stories share a parent');
+  assert.doesNotMatch(home, /<input\b|<form\b|<script\b|motion-pause|Pause animation/i);
+  const band = /<div class="marquee">([\s\S]*?)<\/div>\s*<\/div>/.exec(main)[1];
+  const lists = band.match(/<ul[^>]*>/g);
+  assert.deepEqual(lists, ['<ul>', '<ul aria-hidden="true">']);
+  assert.match(band, /<li>Games<\/li><li>Apps<\/li><li>Websites<\/li>/);
 });
 
 test('[AC12] dist/index.html is at most 120 KB', () => {

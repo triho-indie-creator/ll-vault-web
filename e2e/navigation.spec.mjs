@@ -1,12 +1,21 @@
 // Home → Sticker Post privacy click-through and the 404 page (AC26).
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+
+const stickerPost = JSON.parse(readFileSync(new URL('../apps/stickerpost.json', import.meta.url), 'utf8'));
 
 test('(AC26) home page Privacy policy link lands on the Sticker Post privacy page', async ({ page }) => {
   const response = await page.goto('/');
   expect(response.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: 'LLVault Studio' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Privacy policy for Sticker Post' }).click();
+  // Until Sticker Post is released (listed=false) the home page does not link to it;
+  // the URL given to Apple still works when opened directly.
+  if (stickerPost.listed) await page.getByRole('link', { name: 'Privacy policy for Sticker Post' }).click();
+  else {
+    await expect(page.getByRole('link', { name: /for Sticker Post/ })).toHaveCount(0);
+    await page.goto('/stickerpost/privacy/');
+  }
   await expect(page).toHaveURL(/\/stickerpost\/privacy\/$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sticker Post Privacy Policy' })).toBeVisible();
   await expect(page).toHaveTitle(/Sticker Post/);

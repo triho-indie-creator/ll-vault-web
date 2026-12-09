@@ -43,6 +43,7 @@ Direction is enforced by `tests/conventions.test.mjs` (`render-pure`, `no-consol
 |---|---|
 | `site.json` | site-wide values: `baseUrl`, `siteName`, `seller`, `country`, `supportEmail`, `responseTime`, deletion/consent deadlines, `privacyLastUpdated` |
 | `apps/<slug>.json` | one file per app: `slug` (= file name), `name`, `listed`, `lastUpdated`, `appPrivacyAnswer`, `dataCollected`, `thirdParties`, `retention`, `children` |
+| `products/<slug>.json` | optional; one file per product that lives on its own website (Genlar): `slug`, `name`, `listed`, `kind`, `tagline`, `description`, `platforms`, `highlights`, `art`, `links[]` (https only). Home page card only, no generated page |
 | `published-urls.txt` | URLs already given to Apple; only grows; the build fails if one is no longer generated |
 | `site/_headers` | Cloudflare Pages security headers, copied verbatim to `dist/_headers` |
 | `src/data/` | file reading and validation |
@@ -64,11 +65,12 @@ Direction is enforced by `tests/conventions.test.mjs` (`render-pure`, `no-consol
 | New page | `src/render/pages/<name>.mjs` + an entry in the plan in `src/build.mjs` |
 | New token (colour, spacing) | `src/render/styles.mjs` + `docs/STYLE_GUIDE.md` |
 | New CLI | `scripts/<name>.mjs`, thin; logic in `src/` |
+| New outside product | `products/<slug>.json` only; a new drawing goes in `src/render/art/products.mjs` (`PRODUCT_ART`) |
 | New app | `apps/<slug>.json` only — no code change; add its URLs to `published-urls.txt` once given to Apple |
 | New mechanical rule | `tests/conventions.test.mjs` |
 
 ## Data and runtime files
 
-- Inputs: `site.json`, `apps/*.json`, `published-urls.txt`, `site/_headers` — all committed and owner-edited.
+- Inputs: `site.json`, `apps/*.json`, `products/*.json`, `published-urls.txt`, `site/_headers` — all committed and owner-edited.
 - Output: `dist/` (`index.html`, `privacy/index.html`, `<slug>/privacy/index.html`, `<slug>/support/index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `_headers`). Temporary `dist.tmp-*` dirs exist only during a build.
 - Test output: `.llstudio-test-report.xml`, `test-results/`, `playwright-report/` — ignored by git.

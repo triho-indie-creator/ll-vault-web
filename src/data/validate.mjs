@@ -53,7 +53,26 @@ function makeChecker(file, errors) {
       if (!Array.isArray(obj[key])) return fail(key, `must be a list, got ${typeName(obj[key])}.`);
       return true;
     },
+    /** A list of non-empty strings; `min` is the smallest allowed length. */
+    stringList(obj, key, min = 0) {
+      if (!this.array(obj, key)) return false;
+      obj[key].forEach((v, i) => {
+        if (typeof v !== 'string' || v.trim() === '') fail(`${key}[${i}]`, 'must be a non-empty string.');
+      });
+      if (obj[key].length < min) return fail(key, `needs at least ${min} ${min === 1 ? 'entry' : 'entries'}.`);
+      return true;
+    },
   };
+}
+
+/** True for an absolute https URL with a host and no whitespace. */
+export function isHttpsUrl(value) {
+  if (typeof value !== 'string' || /\s/.test(value) || !value.startsWith('https://')) return false;
+  try {
+    return new URL(value).host !== '';
+  } catch {
+    return false;
+  }
 }
 
 /** Validates the parsed site.json. */
@@ -133,6 +152,45 @@ export function validateApp(app, file, baseName) {
     } else if (app.appPrivacyAnswer === 'Data Collected' && n === 0) {
       c.fail('appPrivacyAnswer', 'is "Data Collected" but dataCollected is empty. List the data collected or change the answer to "Data Not Collected".');
     }
+  }
+  return errors;
+}
+
+/**
+ * Validates one parsed products/<slug>.json: a product that lives on its own website and
+ * is shown on the home page as a card of outside links (no page is generated for it).
+ * @param {unknown} product
+ * @param {string} file path shown in errors, e.g. "products/genlar.json"
+ * @param {string} baseName file name without ".json"; the slug must equal it
+ */
+export function validateProduct(product, file, baseName) {
+  const errors = [];
+  const c = makeChecker(file, errors);
+  if (!isPlainObject(product)) {
+    c.fail('(root)', `must be a JSON object, got ${typeName(product)}.`);
+    return errors;
+  }
+  if (c.string(product, 'slug')) {
+    if (!SLUG_RE.test(product.slug)) c.fail('slug', `must use only lowercase letters, digits and "-", got "${product.slug}".`);
+    else if (product.slug !== baseName) c.fail('slug', `is "${product.slug}" but the file is named "${baseName}.json"; they must match.`);
+  }
+  for (const key of ['name', 'kind', 'tagline', 'description']) c.string(product, key);
+  c.boolean(product, 'listed');
+  c.stringList(product, 'platforms', 1);
+  c.stringList(product, 'highlights');
+  if ('art' in product) c.string(product, 'art');
+
+  if (c.array(product, 'links')) {
+    if (product.links.length === 0) c.fail('links', 'needs at least 1 entry (label and https url).');
+    product.links.forEach((link, i) => {
+      const prefix = `links[${i}].`;
+      if (!isPlainObject(link)) return c.fail(`links[${i}]`, `must be an object with label and url, got ${typeName(link)}.`);
+      c.string(link, 'label', prefix);
+      if (c.string(link, 'url', prefix) && !isHttpsUrl(link.url)) {
+        c.fail(`${prefix}url`, `must be an absolute https URL such as "https://example.com/", got "${link.url}".`);
+      }
+      return undefined;
+    });
   }
   return errors;
 }

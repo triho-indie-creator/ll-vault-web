@@ -1,8 +1,12 @@
 // The Sunny Works redesign in a real browser, at 390 × 844 and 1280 × 800 (one run per
 // Playwright project): light pages, no sideways scroll, 44px targets, visible keyboard
 // focus (AC6); the home tour with mascot, stations and apps (AC17); still scenes under
-// reduced motion (AC13); the no-JS 'Pause animation' checkbox (AC14).
+// reduced motion (AC13). Owner decision 2026-12-09: the scenes always run, so the
+// 'Pause animation' checkbox (AC14) is gone; Sticker Post shows only once it is listed.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+
+const stickerPost = JSON.parse(readFileSync(new URL('../apps/stickerpost.json', import.meta.url), 'utf8'));
 
 const PAGES = [
   ['home', '/', 200],
@@ -147,12 +151,36 @@ test.describe('home page tour', () => {
     const apps = page.locator('#apps');
     await apps.scrollIntoViewIfNeeded();
     await expect(apps.getByRole('heading', { level: 2, name: 'Apps' })).toBeVisible();
-    await expect(apps.getByRole('heading', { level: 3, name: 'Sticker Post' })).toBeVisible();
-    await expect(apps.getByRole('link', { name: 'Privacy policy for Sticker Post' })).toBeVisible();
-    await expect(apps.getByRole('link', { name: 'Support for Sticker Post' })).toBeVisible();
+    await expect(apps.getByRole('heading', { level: 3, name: 'Genlar' })).toBeVisible();
+    // An app that is not released yet (listed=false) is not shown to the public.
+    await expect(apps.getByRole('heading', { level: 3, name: 'Sticker Post' })).toHaveCount(stickerPost.listed ? 1 : 0);
+    await expect(apps.getByRole('link', { name: 'Privacy policy for Sticker Post' })).toHaveCount(stickerPost.listed ? 1 : 0);
+    await expect(apps.getByRole('link', { name: 'Support for Sticker Post' })).toHaveCount(stickerPost.listed ? 1 : 0);
+  });
+
+  test('the Genlar card shows its drawing and links out to genlar.app and the App Store', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('#apps li.feature').filter({ has: page.getByRole('heading', { level: 3, name: 'Genlar' }) });
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toBeVisible();
+    await expect(card.locator('.feature-art svg')).toBeVisible();
+    await expect(card.getByRole('link', { name: 'Play in your browser for Genlar' })).toHaveAttribute('href', 'https://genlar.app/play/');
+    await expect(card.getByRole('link', { name: 'App Store for Genlar' })).toHaveAttribute('href', /^https:\/\/apps\.apple\.com\/app\/id\d+$/);
+    await expect(card.getByRole('link', { name: 'Privacy policy for Genlar' })).toHaveAttribute('href', 'https://genlar.app/privacy/');
+    const box = await card.boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  });
+
+  test('the contact card emails the support address and the hero button jumps to it', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Contact us' }).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Questions? Write to us.' })).toBeInViewport();
+    await expect(page.locator('#contact a.btn')).toHaveAttribute('href', 'mailto:support@llvault.com');
   });
 
   test('(AC17) clicking Sticker Post\'s Privacy policy lands on /stickerpost/privacy/', async ({ page }) => {
+    test.skip(!stickerPost.listed, 'Sticker Post is not listed on the home page until it is released');
     await page.goto('/');
     await page.locator('#apps').getByRole('link', { name: 'Privacy policy for Sticker Post' }).click();
     await expect(page).toHaveURL(/\/stickerpost\/privacy\/$/);
@@ -221,65 +249,27 @@ test.describe('reduced motion', () => {
   });
 });
 
-test.describe('pause control', () => {
+test.describe('always-on motion', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('[AC14] a visible native checkbox sits before the first scene', async ({ page }) => {
+  test('the hero, the running band and every scene animate, with no control and no script', async ({ page }) => {
     await page.goto('/');
-    const box = page.getByRole('checkbox', { name: 'Pause animation' });
-    await expect(box).toHaveCount(1);
-    await expect(page.locator('label[for="motion-pause"]')).toBeVisible();
-    await expect(page.locator('label[for="motion-pause"]')).toHaveText('Pause animation');
-    const facts = await page.evaluate(() => {
-      const input = document.getElementById('motion-pause');
-      const firstScene = document.querySelector('figure.scene');
-      return {
-        type: input.type,
-        inForm: Boolean(input.closest('form')),
-        before: Boolean(input.compareDocumentPosition(firstScene) & Node.DOCUMENT_POSITION_FOLLOWING),
-        scripts: document.querySelectorAll('script').length,
-      };
-    });
-    expect(facts).toEqual({ type: 'checkbox', inForm: false, before: true, scripts: 0 });
+    const running = await page.evaluate(animated);
+    expect(running.length).toBeGreaterThan(10);
+    expect(running.filter((a) => a.state.split(',').some((s) => s.trim() !== 'running'))).toEqual([]);
+    const facts = await page.evaluate(() => ({
+      stage: [...document.querySelectorAll('.stage svg *')].some((el) => getComputedStyle(el).animationName !== 'none'),
+      scenes: [...document.querySelectorAll('figure.scene')].every((f) => [...f.querySelectorAll('svg *')].some((el) => getComputedStyle(el).animationName !== 'none')),
+      band: getComputedStyle(document.querySelector('.marquee-track')).animationName,
+      controls: document.querySelectorAll('input, button, script').length,
+    }));
+    expect(facts).toEqual({ stage: true, scenes: true, band: 'marquee', controls: 0 });
   });
 
-  test('[AC14] Space on the focused checkbox pauses every animation and again resumes it', async ({ page }) => {
+  test('hovering a scene shows no browser tooltip target: the art takes no pointer events', async ({ page }) => {
     await page.goto('/');
-    const before = await page.evaluate(animated);
-    expect(before.length).toBeGreaterThan(10);
-    expect(before.filter((a) => a.state.split(',').some((s) => s.trim() !== 'running'))).toEqual([]);
-    // Both the hero mascot and the story scenes animate.
-    expect(await page.evaluate(() => [...document.querySelectorAll('.stage svg *, .story svg *')]
-      .some((el) => el.closest('.stage') && getComputedStyle(el).animationName !== 'none'))).toBe(true);
-
-    // Reach the checkbox with the keyboard.
-    let reached = false;
-    for (let i = 0; i < 40 && !reached; i += 1) {
-      await page.keyboard.press('Tab');
-      reached = await page.evaluate(() => document.activeElement?.id === 'motion-pause');
-    }
-    expect(reached).toBe(true);
-
-    await page.keyboard.press('Space');
-    await expect(page.locator('#motion-pause')).toBeChecked();
-    const paused = await page.evaluate(animated);
-    expect(paused.length).toBe(before.length);
-    expect(paused.filter((a) => a.state.split(',').some((s) => s.trim() !== 'paused'))).toEqual([]);
-
-    await page.keyboard.press('Space');
-    await expect(page.locator('#motion-pause')).not.toBeChecked();
-    const resumed = await page.evaluate(animated);
-    expect(resumed.filter((a) => a.state.split(',').some((s) => s.trim() !== 'running'))).toEqual([]);
-  });
-
-  test('[AC14] clicking the label also toggles the pause', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('label[for="motion-pause"]').click();
-    await expect(page.locator('#motion-pause')).toBeChecked();
-    const paused = await page.evaluate(animated);
-    expect(paused.length).toBeGreaterThan(0);
-    expect(paused.filter((a) => a.state.split(',').some((s) => s.trim() !== 'paused'))).toEqual([]);
-    await page.locator('label[for="motion-pause"]').click();
-    await expect(page.locator('#motion-pause')).not.toBeChecked();
+    const events = await page.evaluate(() => [...document.querySelectorAll('main svg')].map((s) => getComputedStyle(s).pointerEvents));
+    expect(events.length).toBeGreaterThan(4);
+    expect(events.filter((e) => e !== 'none')).toEqual([]);
   });
 });

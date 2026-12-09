@@ -123,13 +123,13 @@ test('[AC9] dist/ carries the studio\'s own hard-hat robot and park scenes and n
 
 // ---------- AC18 ----------
 
-test('[AC18] the home page with inline SVG art and the pause checkbox stays static, and the headers equal the base', () => {
+test('[AC18] the home page with inline SVG art stays static, and the headers equal the base', () => {
   assert.equal(cli.status, 0, cli.stderr);
   const home = read('index.html');
   assert.ok((home.match(/<svg\b/g) ?? []).length >= 4, 'home has inline SVG art');
-  assert.match(home, /<input\b[^>]*type="checkbox"/, 'home has the native pause checkbox');
+  assert.ok(!/<input\b/i.test(home), 'no control: the scenes always run');
   assert.ok(!/<img\b/i.test(home), 'no <img>');
-  assert.ok(!/<form\b/i.test(home), 'the pause control is not a form');
+  assert.ok(!/<form\b/i.test(home), 'no form');
   for (const f of htmlFiles(dist)) assert.deepEqual(pageFindings(read(f)), [], f);
   assert.equal(sha256(readFileSync(path.join(repoRoot, 'site/_headers'))), BASE_HEADERS_SHA256, 'site/_headers changed');
   assert.equal(sha256(readFileSync(path.join(dist, '_headers'))), BASE_HEADERS_SHA256, 'dist/_headers changed');

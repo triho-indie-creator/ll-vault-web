@@ -13,5 +13,8 @@ Overwritten each session; not a log.
 
 ## Notes for the next session
 
+- 2026-12-09 — Home page upgrade inside Sunny Works (owner request, committed on `dev`): Genlar product card from `products/genlar.json`, redrawn station scenes with Rivet in each, running band, station chips, "Three promises", contact card, skyline, tab icon and Open Graph meta, new "Sunrise LL" logo, redrawn station scenes, upgraded legal pages and 404. Owner decisions the same day: no pause control (animation always runs), and Sticker Post is `listed: false` until it is on the App Store. Waiting for the owner's look at `npm run dev`.
+- When Sticker Post is released: set `"listed": true` in `apps/stickerpost.json` and put the listed-app sentence back in `tests/fixtures/legal-text-base.json` (`/privacy/`).
+
 - `npm run build` is the real build (T3). All five page kinds are complete (T4, T5); copy follows the UX spec.
 - `npm run dev` builds and serves dist/ at http://127.0.0.1:4173/ (PORT/HOST override; `--dir`, `--headers` for tests). `npx playwright test` builds, starts the server on port 4173 (E2E_PORT overrides) and runs e2e/*.spec.mjs in projects mobile-390 and desktop.

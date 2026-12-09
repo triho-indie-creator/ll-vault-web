@@ -44,7 +44,8 @@ Format: ❌ wrong → ✅ right — why. Mechanical ones are enforced by `tests/
 ## Performance
 
 - ❌ Web fonts, images or icon sets → ✅ system font stack and inline SVG art coloured by classes from `styles.mjs` — one response renders the page.
-- ❌ A `@keyframes` or `animation` outside `@media (prefers-reduced-motion: no-preference)`, or animating colour, size or position properties → ✅ transform/opacity only, ≥ 2 s loops, pausable by `#motion-pause` — motion must be optional and cheap.
+- ❌ A `@keyframes` or `animation` outside `@media (prefers-reduced-motion: no-preference)`, or animating colour, size or position properties → ✅ transform/opacity only, ≥ 2 s loops; the visitor's reduced-motion setting is the only switch (no pause control since 2026-12-09) — motion must be optional and cheap.
+- ❌ `listed: true` for an app that is not on the App Store yet → ✅ `listed: false` until release — an unreleased app is not shown publicly (owner, 2026-12-09); its URLs still work for Apple.
 
 ## Known debt (ratchets)
 

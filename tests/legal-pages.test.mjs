@@ -109,7 +109,7 @@ test('AC5: legal pages and 404 carry no animation outside hidden SVG art and no 
 test('AC5: print renders black text on white with animation, art and navigation hidden', () => {
   const print = media('print');
   assert.match(declsFor(print, 'body'), /background:var\(--print-bg\);color:var\(--print-text\)/);
-  for (const sel of ['svg', '.stage', '.scene', '.motion-bar', '.bubble', '.brand svg', '.skip', '.appnav', '.toc', '.foot ul']) {
+  for (const sel of ['svg', '.stage', '.scene', '.marquee', '.bubble', '.brand svg', '.skip', '.appnav', '.toc', '.foot ul']) {
     assert.match(declsFor(print, sel), /display:none/, `print hides ${sel}`);
   }
   for (const sel of ['a', '.updated time', '.chip', '.deadlines strong', '.muted', '.updated', '.eyebrow', '.facts dt', '.datatable th', '.summary h2', '.cta']) {

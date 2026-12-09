@@ -1,14 +1,15 @@
-// The only layer that reads project files. Loads site.json, apps/*.json,
+// The only layer that reads project files. Loads site.json, apps/*.json, products/*.json,
 // published-urls.txt and site/_headers, validates them and either returns the
 // data or throws a BuildFailure listing every problem found.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { BuildError, BuildFailure } from './errors.mjs';
-import { validateSite, validateApp, findDuplicateSlugs } from './validate.mjs';
+import { validateSite, validateApp, validateProduct, findDuplicateSlugs } from './validate.mjs';
 import { parsePublishedUrls } from './published-urls.mjs';
 
 export const SITE_FILE = 'site.json';
 export const APPS_DIR = 'apps';
+export const PRODUCTS_DIR = 'products';
 export const PUBLISHED_FILE = 'published-urls.txt';
 export const HEADERS_FILE = 'site/_headers';
 
@@ -37,9 +38,29 @@ function readJson(root, rel, errors) {
   }
 }
 
+/** Reads and validates every <dir>/*.json, in file-name order; a missing dir is empty. */
+function loadDir(root, dir, validate, errors) {
+  const abs = path.join(root, dir);
+  const names = existsSync(abs)
+    ? readdirSync(abs, { withFileTypes: true })
+      .filter((e) => e.isFile() && e.name.endsWith('.json'))
+      .map((e) => e.name)
+      .sort()
+    : [];
+  const loaded = [];
+  for (const name of names) {
+    const rel = `${dir}/${name}`;
+    const json = readJson(root, rel, errors);
+    if (!json.ok) continue;
+    errors.push(...validate(json.value, rel, name.slice(0, -'.json'.length)));
+    loaded.push({ file: rel, app: json.value });
+  }
+  return loaded;
+}
+
 /**
  * @param {string} root project directory
- * @returns {{ site: object, apps: object[], publishedUrls: { path: string, line: number }[], headers: string }}
+ * @returns {{ site: object, apps: object[], products: object[], publishedUrls: { path: string, line: number }[], headers: string }}
  */
 export function loadProject(root) {
   const errors = [];
@@ -47,22 +68,10 @@ export function loadProject(root) {
   const siteJson = readJson(root, SITE_FILE, errors);
   if (siteJson.ok) errors.push(...validateSite(siteJson.value, SITE_FILE));
 
-  const appsAbs = path.join(root, APPS_DIR);
-  const appFiles = existsSync(appsAbs)
-    ? readdirSync(appsAbs, { withFileTypes: true })
-      .filter((e) => e.isFile() && e.name.endsWith('.json'))
-      .map((e) => e.name)
-      .sort()
-    : [];
-  const loaded = [];
-  for (const name of appFiles) {
-    const rel = `${APPS_DIR}/${name}`;
-    const json = readJson(root, rel, errors);
-    if (!json.ok) continue;
-    errors.push(...validateApp(json.value, rel, name.slice(0, -'.json'.length)));
-    loaded.push({ file: rel, app: json.value });
-  }
+  const loaded = loadDir(root, APPS_DIR, validateApp, errors);
   errors.push(...findDuplicateSlugs(loaded));
+  // products/ is optional: products that live on their own website (home page cards only).
+  const products = loadDir(root, PRODUCTS_DIR, validateProduct, errors);
 
   const publishedText = readText(root, PUBLISHED_FILE, errors);
   const published = publishedText === undefined ? { urls: [], errors: [] } : parsePublishedUrls(publishedText, PUBLISHED_FILE);
@@ -74,6 +83,7 @@ export function loadProject(root) {
   return {
     site: siteJson.value,
     apps: loaded.map(({ file, app }) => ({ ...app, file })),
+    products: products.map(({ file, app }) => ({ ...app, file })),
     publishedUrls: published.urls,
     headers,
   };

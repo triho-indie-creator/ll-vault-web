@@ -14,6 +14,7 @@ import { renderAppSupport } from './render/pages/app-support.mjs';
 import { renderNotFound } from './render/pages/not-found.mjs';
 import { renderSitemap } from './render/sitemap.mjs';
 import { renderRobots } from './render/robots.mjs';
+import { PRODUCT_ART } from './render/art/products.mjs';
 
 export { BuildError, BuildFailure };
 
@@ -28,11 +29,11 @@ export function fileForPath(urlPath) {
  * @returns {{ pages: Map<string, { file: string, content: string }>, files: Map<string, string>, notes: string[] }}
  *   pages: URL path (no trailing slash, "/" for home) → page; files: every output file → content.
  */
-export function planSite({ site, apps, headers }) {
+export function planSite({ site, apps, products = [], headers }) {
   const pages = new Map();
   const addPage = (urlPath, content) => pages.set(urlPath, { file: fileForPath(urlPath), content });
 
-  addPage('/', renderHome({ site, apps }));
+  addPage('/', renderHome({ site, apps, products }));
   addPage('/privacy', renderSitePrivacy({ site, apps }));
   for (const app of apps) {
     addPage(`/${app.slug}/privacy`, renderAppPrivacy({ site, app }));
@@ -57,7 +58,11 @@ export function planSite({ site, apps, headers }) {
   files.set('_headers', headers);
 
   const notes = apps.filter((a) => !a.listed).map((a) => `Note: ${a.file} has listed=false: pages generated with noindex, left out of the home page and sitemap.`);
-  if (listed.length === 0) notes.push('Note: no app is listed; the home page shows "No apps are listed yet."');
+  if (listed.length === 0) {
+    notes.push(products.some((p) => p.listed)
+      ? 'Note: no app is listed; the home page shows only the products from products/.'
+      : 'Note: no app is listed; the home page shows "No apps are listed yet."');
+  }
   return { pages, files, notes };
 }
 
@@ -69,6 +74,18 @@ export function checkPublishedUrls(publishedUrls, pages) {
       file: PUBLISHED_FILE,
       url: p,
       message: 'is no longer generated. This URL was given to Apple and must keep working; restore the app file or its slug.',
+    }));
+}
+
+/** A product's optional `art` must name a drawing in src/render/art/products.mjs. */
+export function checkProductArt(products) {
+  const known = Object.keys(PRODUCT_ART);
+  return products
+    .filter((p) => p.art !== undefined && !known.includes(p.art))
+    .map((p) => new BuildError({
+      file: p.file,
+      field: 'art',
+      message: `"${p.art}" is not a known drawing. Use one of: ${known.join(', ')}; or remove the field for the plain icon.`,
     }));
 }
 
@@ -102,6 +119,8 @@ export function swapIntoPlace(tmpDir, outDir, { rename = renameSync } = {}) {
  */
 export function build({ root, outDir }) {
   const data = loadProject(root);
+  const badArt = checkProductArt(data.products);
+  if (badArt.length > 0) throw new BuildFailure(badArt);
   const plan = planSite(data);
   const missing = checkPublishedUrls(data.publishedUrls, plan.pages);
   if (missing.length > 0) throw new BuildFailure(missing);

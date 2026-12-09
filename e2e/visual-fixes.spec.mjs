@@ -1,5 +1,5 @@
 // Browser checks for the visual review fixes: tagbar in the header, the puzzled Rivet and
-// ink pill on 404, the pause switch knob moving right, and rail jumps landing the heading
+// ink pill on 404, and rail jumps landing the heading
 // near the top of the screen.
 import { test, expect } from '@playwright/test';
 
@@ -41,24 +41,6 @@ test.describe('motion allowed', () => {
     const running = await page.evaluate(() => [...document.querySelectorAll('main *')]
       .filter((el) => getComputedStyle(el).animationName !== 'none').length);
     expect(running).toBe(0);
-  });
-
-  test('checking Pause animation moves the knob right and warms the label at once', async ({ page }) => {
-    await page.goto('/');
-    const knob = () => page.evaluate(() => {
-      const sw = document.querySelector('.pause-label .sw');
-      const after = getComputedStyle(sw, '::after');
-      return { transform: after.transform, label: getComputedStyle(sw.parentElement).backgroundColor };
-    });
-    const before = await knob();
-    await page.locator('label[for="motion-pause"]').click();
-    await expect(page.locator('#motion-pause')).toBeChecked();
-    const now = await knob();
-    expect(now.transform).toBe('matrix(1, 0, 0, 1, 16, 0)');
-    expect(now.label).not.toBe(before.label);
-    expect(now.label).toBe('rgb(255, 246, 222)');
-    await page.locator('label[for="motion-pause"]').click();
-    expect((await knob()).transform).toBe(before.transform);
   });
 
   // The first section is the case the review found landing about 56px down.

@@ -62,7 +62,7 @@ test('committed data: site.json and apps/stickerpost.json hold the owner-supplie
   assert.ok(site.seller.length > 0);
   const app = JSON.parse(read('apps/stickerpost.json'));
   assert.equal(app.slug, 'stickerpost');
-  assert.equal(app.listed, true);
+  assert.equal(typeof app.listed, 'boolean'); // false until the owner releases the app
   assert.equal(app.appPrivacyAnswer, 'Data Not Collected');
   assert.deepEqual(app.dataCollected, []);
   assert.ok(app.thirdParties.some((t) => t.name === 'Apple StoreKit'));

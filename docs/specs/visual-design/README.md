@@ -27,7 +27,7 @@ Apple reviewers (often on iPhone), app users reading policies or asking for supp
 - Print: black on white, animation and decoration hidden.
 
 ## Motion
-CSS only, only under prefers-reduced-motion: no-preference, transform and opacity only, slow loops (≥ 2 s), no flashing. A no-JS 'Pause animation' control pauses all motion.
+CSS only, only under prefers-reduced-motion: no-preference, transform and opacity only, slow loops (≥ 2 s), no flashing. There is no pause control (owner decision 2026-12-09): motion always runs unless the visitor's system asks for reduced motion.
 
 ## Edge cases
 - Reduced motion: scenes show as still pictures.

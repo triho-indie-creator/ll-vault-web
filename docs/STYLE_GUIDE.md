@@ -29,7 +29,7 @@ allowed to contain colour values (enforced by `tests/conventions.test.mjs`, rule
 `--sun #FFC83D` (hard hat, badges, marker under "Studio", rail numbers; ink on sun 11.5:1) ·
 `--coral #FF5A4E` · `--mint #16C2A3` · `--sky #59B7FF` · `--sky-soft #E6F3FF` (scene sky) ·
 `--steel #C9D2E3` · `--ground #EEF1F6` · `--shadow #DCE2EC`.
-SVG shapes take colour only from paint classes: `.f-ink .f-sun .f-coral .f-mint .f-sky .f-skysoft .f-white .f-steel .f-ground .f-shadow .f-warm .f-accent`, outlines `.o` (4px) `.o3` (3px), lines `.ln .ln3 .ln-w`, arms `.limb .limb-in`, text `.t-label .t-big .t-sm`.
+SVG shapes take colour only from paint classes: `.f-ink .f-sun .f-coral .f-mint .f-sky .f-skysoft .f-white .f-steel .f-ground .f-shadow .f-warm .f-accent`, outlines `.o` (4px) `.o3` (3px), lines `.ln .ln3 .ln-w`, arms `.limb .limb-in`, text `.t-label .t-big .t-sm .t-w`, layer opacities `.far .hl .shade`.
 
 ### Spacing and radius
 
@@ -55,30 +55,42 @@ System stack (`--font`): `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 ## Motion
 
 - Every `@keyframes`, `animation` and `transition` rule sits inside `@media (prefers-reduced-motion: no-preference)`. Under `reduce` nothing moves and every scene is a still picture (`tests/design.test.mjs`, `e2e/redesign.spec.mjs`).
-- Keyframes change **only `transform` and `opacity`**. Loops last **at least 2 s** (today 2.2–18 s). Nothing flashes more than 3 times per second; glows fade over ≥ 2.4 s.
-- **Pause control**: a native `<input type="checkbox" id="motion-pause" class="pause-input">` with a visible `<label for>` "Pause animation", a direct child of `<main>` before the first animated scene, not in a `<form>`, no JavaScript. `main:has(#motion-pause:checked) *, #motion-pause:checked ~ .story *` sets `animation-play-state: paused`; the sibling rule keeps it working without `:has()`. The input is visually hidden but focusable; its focus ring is drawn on the label.
-- Animation classes (`.wave .blink .lamp .bob .drift .jib .win .spin .wheel .gear .item .press .puff .scan .tick .fly .idle`, delays `.d2 .d3`) go only on shapes inside an `<svg>` in `<main>` of the home page. Legal pages and 404 have no animated element; header and footer art stays still.
-- Colour transitions are 150ms. Only the home page scrolls smoothly (`html:has(main.home)`), and only under `no-preference`. On legal pages a rail link jumps straight to its section: every `.body section` has `scroll-margin-top: var(--s5)` and no top padding, so the heading lands 24px below the top; dividers sit at the bottom of each section but the last.
+- Keyframes change **only `transform` and `opacity`**. Loops last **at least 2 s** (today 2.2–90 s). Nothing flashes more than 3 times per second; glows fade over ≥ 2.4 s.
+- **No pause control** (owner decision, 2026-12-09): the scenes always run for visitors who allow motion; the only switch is the visitor's own reduced-motion setting. No rule sets `animation-play-state`.
+- Animation classes (`.wave .blink .lamp .bob .drift .jib .win .spin .wheel .gear .orbit .item .press .puff .scan .tick .fly .idle`, delays `.d2 .d3`) go only on shapes inside an `<svg>` in `<main>` of the home page; the running band (`.marquee-track`, 40 s) is the one animated HTML element. Legal pages and 404 have no animated element; header and footer art stays still.
+- Colour transitions are 150ms; cards lift 2px on hover (transform, 150ms), also only under `no-preference`. Only the home page scrolls smoothly (`html:has(main.home)`), and only under `no-preference`. On legal pages a rail link jumps straight to its section: every `.body section` has `scroll-margin-top: var(--s5)` and no top padding, so the heading lands 24px below the top; dividers sit at the bottom of each section but the last.
 
 ## Mascot and SVG art
 
 - **Rivet** is the studio's mascot: a friendly worker robot with a yellow hard hat (with a lamp), white head, ink eyes, coral cheeks, mint body with three lamps, caterpillar tracks. It is original studio art; nothing is copied from another studio (no image, name, mascot, character, text or scene). The scenes show the studio as an industrial park that makes webs, apps and games: drawing office, assembly line, quality control, shipping dock.
-- Art is **inline `<svg>` built in code** by pure modules: `src/render/art/mascot.mjs` (`mascot()`, `mascotHead()`) and `src/render/art/scenes.mjs` (`SCENES`). No image or font files in `dist/`, no `<img>`, no `<use>`, no `href` or `url()` inside an SVG, no `fill`/`stroke`/`style` attributes — colours come from the paint classes above.
+- Art is **inline `<svg>` built in code** by pure modules: `src/render/art/mascot.mjs` (`mascot()`, `mascotHead()`), `src/render/art/scenes.mjs` (`SCENES`) and `src/render/art/products.mjs` (product drawings, app icon, promise icons; all decorative). No image or font files in `dist/`, no `<img>`, no `<use>`, no `href` or `url()` inside an SVG, no `fill`/`stroke`/`style` attributes — colours come from the paint classes above.
 - A meaningful SVG has `role="img"` and `aria-labelledby` pointing to its first-child `<title id>` describing what it shows (hero mascot, each scene). A decorative SVG (header head mark, card icon, 404 art, any duplicate) has `aria-hidden="true" focusable="false"`. Enforced by `tests/art.test.mjs`.
-- Flat look: 2–4px ink outlines, flat fills, no gradients or 3D shading. Scene frames: 2px ink border, `--r3` radius, 6px offset ink shadow.
+- Flat look: 2–4px ink outlines, flat fills, no gradients or 3D shading. Depth comes from flat layers only: a pale far skyline (`.far`, 30%), soft cast shadows (`.shade`, 10% ink) and white highlights (`.hl`, 60%). A small Rivet (`miniRivet`) works in every station. Scene frames tilt ±0.8°. Art takes no pointer events, so its `<title>` never shows as a browser tooltip. Scene frames: 2px ink border, `--r3` radius, 6px offset ink shadow.
 
 ## Surfaces and components
 
-- **Header**: decorative robot-head mark + "LLVault Studio" wordmark (link to `/`, 48px); home shows "Games · Apps · Web"; app pages add the app nav "Privacy | Support" with `aria-current="page"` and a 3px sun underline bar.
-- **Hero** (home): eyebrow with coral/sun/mint dots, h1, tagline, ink pill `.btn` "See our apps ↓" (52px), Rivet on a warm circle with the aria-hidden speech bubble "Hi! I'm Rivet.".
-- **Motion bar**: "Scroll to tour the park" + the pause switch pill (steel track, sun when on, warm label background).
-- **Story band** (`section.story`, `.alt` on surface): station badge (sun number pill), h2, one line, scene figure; text/scene alternate sides from 64rem.
-- **Apps cards**: 2px ink border, h3 app name, chip "App Store privacy label: …", accent-bordered pill links with the visually hidden " for <App>" suffix.
+- **Header**: decorative logo mark (`logoMark()`) + "LLVault Studio" wordmark (link to `/`, 48px); home shows "Games · Apps · Web"; app pages add the app nav "Privacy | Support" with `aria-current="page"` and a 3px sun underline bar.
+- **Hero** (home): eyebrow with coral/sun/mint dots, h1, tagline, ink pill `.btn` "See our apps ↓" (52px) and white `.btn.ghost` "Contact us", a faint steel dot grid fading out behind Rivet, Rivet on a warm circle with the aria-hidden speech bubble "Hi! I'm Rivet.".
+- **Latest release pill** (`.latest`): under the hero buttons, a sun tag plus the first shown product or app name and tagline (tagline hidden under 520px); links to `#apps`. Absent when nothing is shown.
+- **Promise cards** (`.value`): icon left, outlined number right (`.value-num`), coloured hard shadow per card.
+- **Contact card art**: `postRivet()` in `src/render/art/products.mjs` (Rivet holding a letter on a white disc), shown from tablet width up.
+- **Station scenes** (redrawn 2026-12-09, owner request): outdoor scenes (stations one and four) stand on a street with kerb and dashed road in front of horizon haze, pale hills and the far skyline; indoor scenes (two and three) have a panelled back wall, tall windows on the far skyline, a tiled floor and safety tape. Light falls from the upper left: right-hand faces carry a `.shade` strip. White lettering on ink signs uses `.t-label .t-w`.
+- **Legal pages and 404** (upgraded 2026-12-09, owner request; visible text unchanged): a short sun bar under the `h1`, a sun square before each section `h2`, a sun offset shadow on `.summary` and `.deadlines`, and `.cta` as the ink pill (accent on hover) like `.btn`. From 64rem a still, decorative Rivet sits beside the heading (`.head-art`: `guardRivet()` with a shield on privacy pages, `helpRivet()` with a letter on support; `miniRivet(..., { still: true })` drops every motion class). 404: the puzzled Rivet beside a two-way signpost, with outlined "404" numerals behind the heading (CSS content).
+- **Logo** (`src/render/art/logo.mjs`, "Sunrise LL", owner request 2026-12-09): an ink tile with two white L's stepped like factory roofs and the sun over the shorter one. One geometry serves the header mark (`logoMark`), the tab icon (token values) and liveries inside drawings (`logoBadge`, e.g. the truck). Rivet stays the mascot, no longer the mark.
+- **Running band** (`.marquee`): ink band under the hero with white 900-weight words and sun ✦ marks; two identical lists slide by half the track (the second is `aria-hidden`); still under reduced motion.
+- **Skyline** (`.skyline`): the whole park in one decorative strip above the footer (`src/render/art/skyline.mjs`), cropped to its middle on phones.
+- **Header on home**: sticky, translucent white with a blur; other pages keep the plain header so rail jumps land where they should.
+- **Story band** (`section.story`, `.alt` on surface): a huge outlined station number behind the text (CSS counter), station badge (sun number pill), h2, one line, three small `.tags` chips, scene figure; text/scene alternate sides from 64rem.
+- **Product card** (`li.feature`, from `products/`): `--r3` frame with the 6px ink shadow; ink art panel with a decorative drawing (`PRODUCT_ART`), then kind · platforms, h3, bold pitch, muted description, warm highlight chips and `.pill` links (first one `.solid` ink, the rest accent outline, each with "↗" and the hidden " for <Product>" suffix). Outside links are plain `https://` links in the same tab.
+- **Promises** (`section.values` on surface): three white tiles with a 48px decorative icon, h3 and one true sentence each.
+- **Contact card**: sun-yellow `--r3` card with the ink shadow, h2, reply time from `site.json`, ink pill with the full email address; Rivet's head on a white disc from 64rem.
+- **Apps cards**: 4px ink shadow, 2px ink border, h3 app name, chip "App Store privacy label: …", accent-bordered pill links with the visually hidden " for <App>" suffix.
 - **Summary note** ("The short version", `role="note"`): `--surface-warm`, `--border`, 4px sun left bar, white chip.
 - **On this page**: numbered rows (sun number badges), 44px; a bordered box on phones, a sticky left rail from 64rem (CSS only).
 - **Deadline list**: bordered list, label left, bold tabular value right. **CTA**: accent pill, white text, 44px, full email address visible.
 - **Facts** (`<dl>`): one column on phones, 11rem label column from 40rem. **Data table**: `<caption>`, `<th scope="col">`, Yes/No as words.
-- **Footer** (on `--surface`): "LLVault Studio · Games. Apps. Web.", All apps, Site privacy, support email.
+- **Tab icon**: Rivet's head as an inline SVG `data:` URI built in `layout.mjs` from the token values (`token()` in `styles.mjs`); no icon file. Every page also carries Open Graph title/description/url meta.
+- **Footer** (on `--surface`): "LLVault Studio · Games. Apps. Web.", a muted line with the country and "No cookies, no trackers.", All apps, Site privacy, support email.
 - Layout: page max 72rem, legal reading column max 42rem; rem units, no fixed widths.
 
 ## Accessibility floors

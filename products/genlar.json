@@ -1,0 +1,17 @@
+{
+  "slug": "genlar",
+  "name": "Genlar",
+  "listed": true,
+  "kind": "Game",
+  "tagline": "Cute creature breeding in a whole galaxy",
+  "description": "Every star in the galaxy hatches a round little creature like no other. Make friends with them, breed them with real genetics and fill your notebook.",
+  "platforms": ["Web", "iPhone", "iPad"],
+  "highlights": ["Free to play", "No ads", "No account"],
+  "art": "hatchling",
+  "links": [
+    { "label": "Play in your browser", "url": "https://genlar.app/play/" },
+    { "label": "App Store", "url": "https://apps.apple.com/app/id6838612817" },
+    { "label": "genlar.app", "url": "https://genlar.app/" },
+    { "label": "Privacy policy", "url": "https://genlar.app/privacy/" }
+  ]
+}

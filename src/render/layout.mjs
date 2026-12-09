@@ -1,12 +1,18 @@
 // Page shell shared by every HTML page: lang="en", UTF-8, viewport, a non-empty
 // title, optional noindex, the single inline <style>, header and footer.
 import { html, raw } from './html.mjs';
-import { STYLES } from './styles.mjs';
-import { mascotHead } from './art/mascot.mjs';
+import { STYLES, token } from './styles.mjs';
+import { logoMark, logoShapes } from './art/logo.mjs';
 
 /** Copy key header.tagbar: shown on the right of the header when there is no app nav. */
 const TAGBAR = html`
     <p class="tagbar">Games · Apps · Web</p>`;
+
+// The tab icon: the logo as an SVG data URI (no file, allowed by img-src data:).
+// A data URI cannot read CSS custom properties, so the colours are the token values.
+const fill = (name) => `fill="${token(name)}"`;
+const FAVICON = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${
+  logoShapes({ ink: fill('--text'), white: fill('--bg'), sun: fill('--sun') })}</svg>`)}`;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
@@ -34,10 +40,11 @@ function appNav(app, current) {
 /**
  * @param {{ site: object, title: string, main: import('./html.mjs').Raw, description?: string,
  *   noindex?: boolean, app?: object, current?: 'privacy'|'support', footerCurrent?: 'home'|'privacy',
- *   mainClass?: string }} opts
+ *   mainClass?: string, path?: string }} opts
+ *   path: the page's URL path ("/", "/privacy/"); gives og:url. Leave out for 404.
  * @returns {string}
  */
-export function layout({ site, title, main, description, noindex = false, app, current, footerCurrent, mainClass = 'page single' }) {
+export function layout({ site, title, main, description, noindex = false, app, current, footerCurrent, mainClass = 'page single', path }) {
   const fullTitle = title ? `${title} · ${site.siteName}` : site.siteName;
   const aria = (key) => (footerCurrent === key ? raw(' aria-current="page"') : '');
   return `<!doctype html>\n${html`<html lang="en">
@@ -45,13 +52,19 @@ export function layout({ site, title, main, description, noindex = false, app, c
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${noindex ? raw('<meta name="robots" content="noindex">\n') : ''}<title>${fullTitle}</title>
-${description ? html`<meta name="description" content="${description}">\n` : ''}<style>${raw(STYLES)}</style>
+${description ? html`<meta name="description" content="${description}">\n` : ''}<meta name="color-scheme" content="light">
+<meta property="og:site_name" content="${site.siteName}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${fullTitle}">
+${description ? html`<meta property="og:description" content="${description}">\n` : ''}${path ? html`<meta property="og:url" content="${site.baseUrl}${path}">\n` : ''}<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="${FAVICON}">
+<style>${raw(STYLES)}</style>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header class="site">
   <div class="site-inner">
-    <a class="brand" href="/">${mascotHead()}${site.siteName}</a>${app ? appNav(app, current) : TAGBAR}
+    <a class="brand" href="/">${logoMark()}${site.siteName}</a>${app ? appNav(app, current) : TAGBAR}
   </div>
 </header>
 <main id="content" class="${mainClass}">
@@ -59,7 +72,10 @@ ${main}
 </main>
 <footer class="foot">
   <div class="foot-inner">
-    <p>${site.siteName} · Games. Apps. Web.</p>
+    <div class="foot-brand">
+      <p>${site.siteName} · Games. Apps. Web.</p>
+      <p class="foot-note">Independent studio, ${site.country}. No cookies, no trackers.</p>
+    </div>
     <ul>
       <li><a href="/"${aria('home')}>All apps</a></li>
       <li><a href="/privacy/"${aria('privacy')}>Site privacy</a></li>

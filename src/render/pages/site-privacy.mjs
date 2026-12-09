@@ -2,6 +2,7 @@
 // hosting logs, app policies, rights, responsible party, changes and 'Last updated'.
 import { html } from '../html.mjs';
 import { layout, lastUpdated } from '../layout.mjs';
+import { guardRivet } from '../art/products.mjs';
 import { mailto } from '../parts.mjs';
 
 const SECTIONS = [
@@ -19,6 +20,7 @@ export function renderSitePrivacy({ site, apps }) {
   const host = new URL(site.baseUrl).host;
   const email = html`<a href="${mailto(site.supportEmail)}">${site.supportEmail}</a>`;
   const main = html`
+  <div class="head-art">${guardRivet()}</div>
   <div class="head">
     <p class="eyebrow">${host}</p>
     <h1>Website Privacy Policy</h1>
@@ -73,6 +75,7 @@ export function renderSitePrivacy({ site, apps }) {
     </section>
   </div>`;
   return layout({
+    path: '/privacy/',
     site, main, mainClass: 'page', footerCurrent: 'privacy',
     title: 'Website Privacy Policy',
     description: `How ${host} handles your data: no cookies, no analytics, no tracking.`,

@@ -5,7 +5,7 @@
 // mistyping that page's address (the 404 page); success = the page after the visitor's
 // action worked (pause checked, rail link followed, arrival from a link, recovery link).
 import { test, expect } from '@playwright/test';
-import { site, pocketTide, pocketTideCollected, emptyStudio, collectedStudio } from './fixtures/studio.mjs';
+import { site, stickerPost, pocketTide, pocketTideCollected, emptyStudio, collectedStudio } from './fixtures/studio.mjs';
 
 const size = (testInfo) => (testInfo.project.name.startsWith('mobile') ? 'mobile' : 'desktop');
 const shot = (page, testInfo, screen, state, fullPage = true) => page.screenshot({
@@ -54,7 +54,7 @@ test('[AC6] screen not-found default lists the apps and a way home', async ({ pa
   const r = await page.goto('/sticker-post');
   expect(r.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Privacy policy for Sticker Post' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Privacy policy for Sticker Post' })).toHaveCount(stickerPost.listed ? 1 : 0);
   await looksRight(page);
   await shot(page, testInfo, NOT_FOUND, 'default');
 });
@@ -137,17 +137,11 @@ test('[AC6] screen app-support empty: a Data Collected app points to its privacy
 test.describe('success states', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('[AC14] screen home success: Pause animation is checked and every animation is paused', async ({ page }, testInfo) => {
+  test('screen home success: Contact us jumps to the contact card', async ({ page }, testInfo) => {
     await page.goto('/');
-    const label = page.locator('label[for="motion-pause"]');
-    await label.click();
-    await expect(page.locator('#motion-pause')).toBeChecked();
-    const states = await page.evaluate(() => [...document.querySelectorAll('*')]
-      .map((el) => getComputedStyle(el))
-      .filter((s) => s.animationName.split(',').some((n) => n.trim() !== 'none'))
-      .map((s) => s.animationPlayState));
-    expect(states.length).toBeGreaterThan(0);
-    expect(states.filter((s) => s.split(',').some((p) => p.trim() !== 'paused'))).toEqual([]);
+    await page.getByRole('link', { name: 'Contact us' }).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator('#contact a.btn')).toBeInViewport();
     await looksRight(page);
     await shot(page, testInfo, HOME, 'success', false);
   });

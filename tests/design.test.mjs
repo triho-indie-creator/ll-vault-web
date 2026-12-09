@@ -145,8 +145,7 @@ test('design (AC3): token colour pairs keep the contrast promised in the UX spec
 
 test('design: focus ring, 44px touch targets and page shell follow the concept', () => {
   assert.match(rule(STYLES, 'a:focus-visible'), /outline:3px solid var\(--accent\);outline-offset:3px/);
-  assert.match(rule(STYLES, '.pause-input:focus-visible+.pause-label'), /outline:3px solid var\(--accent\);outline-offset:3px/);
-  for (const sel of ['.brand', '.appnav a', '.toc a', '.cta', '.btn', '.foot a', '.card li a', '.pause-label']) {
+  for (const sel of ['.brand', '.appnav a', '.toc a', '.cta', '.btn', '.foot a', '.card li a', '.pill']) {
     const h = /min-height:(\d+)px/.exec(rule(STYLES, sel));
     assert.ok(h && Number(h[1]) >= 44, `${sel} must be at least 44px tall`);
   }
@@ -193,7 +192,7 @@ test('design: motion only under prefers-reduced-motion: no-preference; print is 
   const print = media('print');
   assert.match(rule(print, 'body'), /background:var\(--print-bg\);color:var\(--print-text\)/);
   const hidden = /(?:^|\})\s*([^{}]*)\{display:none\}/.exec(print)[1].split(',');
-  for (const sel of ['.skip', '.appnav', '.toc', '.foot ul', '.mark', '.motion-bar', '.stage', '.scene', 'svg']) {
+  for (const sel of ['.skip', '.appnav', '.toc', '.foot ul', '.mark', '.marquee', '.skyline', '.stage', '.scene', 'svg']) {
     assert.ok(hidden.includes(sel), `print must hide ${sel}`);
   }
 });
@@ -240,9 +239,9 @@ test('design (AC16): keyframes animate only transform and opacity, cycles last â
   }
 });
 
-test('design: the pause control pauses every animation without JavaScript', () => {
-  const motion = media('(prefers-reduced-motion:no-preference)');
-  assert.match(motion, /main:has\(#motion-pause:checked\) \*,#motion-pause:checked~\.story \*\{animation-play-state:paused\}/);
+// Owner decision 2026-12-09: animation always runs (still only under no-preference).
+test('design: nothing in the stylesheet pauses an animation', () => {
+  assert.doesNotMatch(STYLES, /animation-play-state|motion-pause/);
 });
 
 
