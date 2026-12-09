@@ -171,7 +171,35 @@ function animated() {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('(AC13) no animation runs and the scenes show as still pictures', async ({ page }) => {
+  test('[AC13] every animation and transition rule in the stylesheet sits inside prefers-reduced-motion: no-preference', async ({ page }) => {
+    await page.goto('/');
+    const report = await page.evaluate(() => {
+      const outside = [];
+      let inside = 0;
+      const moving = (st) => ['animation', 'animation-name', 'transition', 'transition-property', 'transition-duration']
+        .some((p) => { const v = st.getPropertyValue(p).trim(); return v !== '' && v !== 'none' && !/^0s?$/.test(v); });
+      const walk = (rules, guarded) => {
+        for (const r of rules) {
+          if (r instanceof CSSMediaRule) {
+            walk(r.cssRules, guarded || /prefers-reduced-motion:\s*no-preference/.test(r.conditionText));
+          } else if (r instanceof CSSKeyframesRule) {
+            if (guarded) inside += 1; else outside.push(`@keyframes ${r.name}`);
+          } else if (r.cssRules && r.cssRules.length && !(r instanceof CSSStyleRule)) {
+            walk(r.cssRules, guarded);
+          } else if (r instanceof CSSStyleRule) {
+            if (moving(r.style)) { if (guarded) inside += 1; else outside.push(r.selectorText); }
+            if (r.cssRules && r.cssRules.length) walk(r.cssRules, guarded);
+          }
+        }
+      };
+      for (const sheet of document.styleSheets) walk(sheet.cssRules, false);
+      return { outside, inside };
+    });
+    expect(report.outside).toEqual([]);
+    expect(report.inside).toBeGreaterThan(5);
+  });
+
+  test('[AC13] no animation runs and the scenes show as still pictures', async ({ page }) => {
     await page.goto('/');
     expect(await page.evaluate(animated)).toEqual([]);
     const transitions = await page.evaluate(() => [...document.querySelectorAll('*')]
@@ -196,7 +224,7 @@ test.describe('reduced motion', () => {
 test.describe('pause control', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('(AC14) a visible native checkbox sits before the first scene', async ({ page }) => {
+  test('[AC14] a visible native checkbox sits before the first scene', async ({ page }) => {
     await page.goto('/');
     const box = page.getByRole('checkbox', { name: 'Pause animation' });
     await expect(box).toHaveCount(1);
@@ -215,7 +243,7 @@ test.describe('pause control', () => {
     expect(facts).toEqual({ type: 'checkbox', inForm: false, before: true, scripts: 0 });
   });
 
-  test('(AC14) Space on the focused checkbox pauses every animation and again resumes it', async ({ page }) => {
+  test('[AC14] Space on the focused checkbox pauses every animation and again resumes it', async ({ page }) => {
     await page.goto('/');
     const before = await page.evaluate(animated);
     expect(before.length).toBeGreaterThan(10);
@@ -244,7 +272,7 @@ test.describe('pause control', () => {
     expect(resumed.filter((a) => a.state.split(',').some((s) => s.trim() !== 'running'))).toEqual([]);
   });
 
-  test('(AC14) clicking the label also toggles the pause', async ({ page }) => {
+  test('[AC14] clicking the label also toggles the pause', async ({ page }) => {
     await page.goto('/');
     await page.locator('label[for="motion-pause"]').click();
     await expect(page.locator('#motion-pause')).toBeChecked();
