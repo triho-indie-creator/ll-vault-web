@@ -1,6 +1,6 @@
 // Draws the pictures for the studio's X (Twitter) profile into brand/x/, from the site's own
-// art and tokens: the profile picture (400 × 400; X shows it as a circle) and the header
-// (1500 × 500; X covers its lower left with the profile picture and crops the edges on
+// art and tokens: the profile picture (1000 × 1000; X shows it as a circle) and the header
+// (3000 × 1000, the 3:1 X asks for; X covers its lower left with the profile picture and crops the edges on
 // phones, so nothing important sits there). Not part of the build and not deployed.
 //
 //   node tools/x-images.mjs
@@ -24,11 +24,11 @@ mkdirSync(out, { recursive: true });
 const doc = (w, h, css, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${STYLES}
 html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden}${css}</style></head><body>${body}</body></html>`;
 
-// Profile: the logo's two L's and sun, on the ink tile filling the square (the circle crop
-// keeps the letters, which sit in the middle 60%).
+// Profile: the logo's two L's and sun on ink. The view is centred on the letters and sun with
+// room to spare, so X's circle crop cuts nothing (every corner of the mark is inside the circle).
 const profile = doc(400, 400, `
-.p{width:400px;height:400px;background:var(--text);display:grid;place-items:center}
-.p svg{width:300px;height:300px}`, `<div class="p"><svg viewBox="7 6 34 36">${logoShapes()}</svg></div>`);
+.p{width:400px;height:400px;background:var(--text)}
+.p svg{display:block;width:400px;height:400px}`, `<div class="p"><svg viewBox="-3 -5.25 54 54">${logoShapes()}</svg></div>`);
 
 const header = doc(1500, 500, `
 .h{position:relative;width:1500px;height:500px;background:var(--sky-soft);overflow:hidden}
@@ -49,10 +49,12 @@ const header = doc(1500, 500, `
 <div class="h-rivet">${mascot({ decorative: true })}</div>
 </div>`);
 
+// Drawn at 1000 × 1000 and 3000 × 1000 so X's downscale and recompression keep edges sharp.
+const SCALE = { profile: 2.5, header: 2 };
 const browser = await chromium.launch();
 try {
   for (const [name, w, h, html] of [['profile', 400, 400, profile], ['header', 1500, 500, header]]) {
-    const tab = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    const tab = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: SCALE[name], reducedMotion: 'reduce' });
     await tab.setContent(html);
     await tab.screenshot({ path: path.join(out, `${name}.png`) });
   }
