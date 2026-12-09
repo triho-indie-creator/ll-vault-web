@@ -56,7 +56,10 @@ test('home (AC20): no about, blog or news section', () => {
     const main = mainOf(b.read('index.html'));
     const headings = [...main.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => textOf(m[2]));
     assert.deepEqual(headings, ['LLVault Studio', 'The drawing office', 'The assembly line', 'Quality control', 'Shipping dock', 'Apps and games', 'Puzzle Garden',
-      'Three promises', 'Private by default', 'Light and fast', 'A person replies', 'Questions? Write to us.']);
+      'Three promises', 'Private by default', 'Light and fast', 'A person replies',
+      'Common questions', 'What does LLVault Studio make?', 'Where is LLVault Studio based?',
+      'Do your apps and games collect personal data?', 'How do I get help or ask for my data to be deleted?',
+      'Questions? Write to us.']);
     assert.doesNotMatch(textOf(b.read('index.html')), /\b(about|blog|news)\b/i);
   } finally {
     b.cleanup();
@@ -209,7 +212,8 @@ test('pages (AC3): home, /privacy and 404 have no script, handler or foreign res
       assert.doesNotMatch(page, /<script\b/i, f);
       assert.doesNotMatch(page, /<[a-z][^<>]*\son[a-z]+\s*=/i, f);
       for (const m of page.matchAll(/\ssrc\s*=\s*["']?([^"'\s>]*)/gi)) assert.ok(/^(\/[^/]|data:)/.test(m[1]), `${f} src ${m[1]}`);
-      for (const m of page.matchAll(/<link\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)/gi)) assert.ok(/^(\/[^/]|data:)/.test(m[1]), `${f} link ${m[1]}`);
+      // "/" alone is the home page's canonical link: root-absolute and same-origin.
+      for (const m of page.matchAll(/<link\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)/gi)) assert.ok(/^(\/(?!\/)|data:)/.test(m[1]), `${f} link ${m[1]}`);
       assert.doesNotMatch(page, /url\(\s*["']?(https?:)?\/\//i, f);
     }
   } finally {

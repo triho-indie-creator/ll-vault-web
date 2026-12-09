@@ -12,6 +12,7 @@ Gives llvault.com a public face: a short visual story of the studio and a list o
   - A decorative skyline of the whole park above the footer.
   - 3 to 5 story sections that follow one another on scroll; each has one h2, a short line of copy and an inline SVG scene of the industrial park (for example conveyor belts, cranes, lights, drones) with gentle CSS motion.
   - Apps and games: first the products from `products/` with `listed=true` (Genlar), each a card with a decorative drawing, kind, platforms, pitch, highlights and outside https links to its own site, store page and privacy policy; then the apps with `listed=true`, each with the app name and links to `/<slug>/privacy/` and `/<slug>/support/`.
+  - Common questions (`section.faq#questions`): four questions answered from `site.json` and the shown products (what the studio makes, where it is, data, help and deletion), marked up as a schema.org FAQPage.
   - Three promises (private by default, light and fast, a person replies), each a sentence backed by the site or `site.json`.
   - Contact card: one email button to the support address and the reply time.
   - No about, blog, news or app detail pages; these words appear nowhere in the page text, SVG titles or the pause label.

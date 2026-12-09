@@ -202,7 +202,7 @@ html:has(main.home) .site{position:sticky;top:0;z-index:5;background:color-mix(i
 .tags li{margin:0;padding:2px var(--s3);border-radius:999px;border:1px solid var(--border);background:var(--bg);
   font-size:.8125rem;font-weight:700;color:var(--text)}
 .apps{padding:var(--s8) 0}
-.apps h2,.values h2,.contact h2{margin:0;font-size:clamp(2.25rem,6vw,3.5rem);line-height:1;font-weight:var(--display);letter-spacing:-.04em;text-wrap:balance}
+.apps h2,.values h2,.faq h2,.contact h2{margin:0;font-size:clamp(2.25rem,6vw,3.5rem);line-height:1;font-weight:var(--display);letter-spacing:-.04em;text-wrap:balance}
 .apps .intro{margin:var(--s3) 0 var(--s6);color:var(--muted);font-size:1.1875rem}
 .features{list-style:none;margin:0 0 var(--s6);padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
 .feature{margin:0;border:2px solid var(--text);border-radius:var(--r3);overflow:hidden;background:var(--bg);
@@ -235,6 +235,13 @@ html:has(main.home) .site{position:sticky;top:0;z-index:5;background:color-mix(i
   font-weight:700;text-decoration:none}
 .card li a:hover{background:var(--accent);color:var(--on-accent)}
 
+.faq{padding:var(--s8) 0}
+.faq-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);margin-top:var(--s5)}
+.qa{padding:var(--s5);border:2px solid var(--text);border-radius:var(--r2);background:var(--bg)}
+.qa h3{display:flex;gap:var(--s3);align-items:baseline;margin:0 0 var(--s2);font-size:1.125rem;line-height:1.35}
+.qa h3::before{content:"Q";flex:none;display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:999px;
+  background:var(--sun);font-size:.875rem;font-weight:var(--display)}
+.qa p{margin:0;color:var(--muted)}
 .values{padding:var(--s8) 0;background:var(--surface);border-top:1px solid var(--divider);border-bottom:1px solid var(--divider)}
 .value-grid{list-style:none;margin:var(--s6) 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
 .value{margin:0;padding:var(--s5);background:var(--bg);border:2px solid var(--text);border-radius:var(--r2)}
@@ -282,6 +289,8 @@ html:has(main.home) .site{position:sticky;top:0;z-index:5;background:color-mix(i
   .facts dt,.facts dd{padding:var(--s2) 0;border-bottom:1px solid var(--divider)}
   .cards{grid-template-columns:repeat(auto-fill,minmax(20rem,1fr))}
   .value-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .faq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .faq{padding:var(--s9) 0}
   .contact-card{padding:var(--s7)}
   .story .line{font-size:1.25rem}
 }
@@ -367,7 +376,7 @@ html:has(main.home) .site{position:sticky;top:0;z-index:5;background:color-mix(i
   .skip,.appnav,.toc,.foot ul,.mark,.marquee,.skyline,.stage,.scene,.bubble,.brand svg,.card-top svg,svg,.feature-art,.contact-art,.hero-band::before{display:none}
   .site,.foot,.body section,.story,.story.alt{border-color:var(--print-text);background:none}
   a,.updated time,.chip,.deadlines strong,.lede,.story .line{color:var(--print-text)}
-  .summary,.deadlines,.chip,.card,.feature,.value,.contact-card,.tags li,.values{background:none;border-color:var(--print-text);box-shadow:none}
+  .summary,.deadlines,.chip,.card,.feature,.value,.contact-card,.tags li,.values,.qa{background:none;border-color:var(--print-text);box-shadow:none}
   .pill,.pill.solid,.kind,.desc,.value p,.foot .foot-note{background:none;color:var(--print-text);border-color:var(--print-text)}
   .cta,.btn,.lost .cta{background:none;color:var(--print-text);padding:0;border:0}
   .muted,.updated,.eyebrow,.facts dt,.tagline,.station,.datatable th,.summary h2{color:var(--print-text)}

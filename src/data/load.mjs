@@ -12,6 +12,8 @@ export const APPS_DIR = 'apps';
 export const PRODUCTS_DIR = 'products';
 export const PUBLISHED_FILE = 'published-urls.txt';
 export const HEADERS_FILE = 'site/_headers';
+/** The share picture (Open Graph), drawn by tools/og-image.mjs; optional. */
+export const OG_IMAGE_FILE = 'site/og.png';
 
 function readText(root, rel, errors) {
   const abs = path.join(root, rel);
@@ -25,6 +27,19 @@ function readText(root, rel, errors) {
     errors.push(new BuildError({ file: rel, message: `cannot be read: ${err.message}` }));
     return undefined;
   }
+}
+
+/** site/og.png as bytes, or undefined when there is none; anything but a 1200 × 630 PNG stops the build. */
+function readOgImage(root, errors) {
+  const abs = path.join(root, OG_IMAGE_FILE);
+  if (!existsSync(abs)) return undefined;
+  const bytes = readFileSync(abs);
+  const png = bytes.length > 24 && bytes.readUInt32BE(0) === 0x89504e47 && bytes.toString('ascii', 12, 16) === 'IHDR';
+  if (!png || bytes.readUInt32BE(16) !== 1200 || bytes.readUInt32BE(20) !== 630) {
+    errors.push(new BuildError({ file: OG_IMAGE_FILE, message: 'must be a 1200 × 630 PNG (run node tools/og-image.mjs).' }));
+    return undefined;
+  }
+  return bytes;
 }
 
 function readJson(root, rel, errors) {
@@ -78,6 +93,7 @@ export function loadProject(root) {
   errors.push(...published.errors);
 
   const headers = readText(root, HEADERS_FILE, errors);
+  const ogImage = readOgImage(root, errors);
 
   if (errors.length > 0) throw new BuildFailure(errors);
   return {
@@ -86,5 +102,6 @@ export function loadProject(root) {
     products: products.map(({ file, app }) => ({ ...app, file })),
     publishedUrls: published.urls,
     headers,
+    ogImage,
   };
 }

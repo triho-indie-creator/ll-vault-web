@@ -140,10 +140,19 @@ before(() => {
 });
 after(() => rmSync(out, { recursive: true, force: true }));
 
-test('[AC10] dist/ holds no image or font file', () => {
+test('[AC10] dist/ holds no image or font file except the share picture og.png', () => {
+  // Owner decision 2026-12-09: one Open Graph picture (site/og.png, drawn by tools/og-image.mjs) for
+  // link previews. Pages never load it; only link-preview crawlers do. Every other image stays inline SVG.
   const files = readdirSync(dist, { recursive: true }).map(String);
-  const banned = files.filter((f) => /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|woff2?|ttf|otf|eot)$/i.test(f));
+  const banned = files.filter((f) => /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|woff2?|ttf|otf|eot)$/i.test(f) && f !== 'og.png');
   assert.deepEqual(banned, []);
+  const og = readFileSync(path.join(dist, 'og.png'));
+  assert.equal(og.readUInt32BE(0), 0x89504e47, 'og.png is a PNG');
+  assert.deepEqual([og.readUInt32BE(16), og.readUInt32BE(20)], [1200, 630], 'og.png is 1200 × 630');
+  const home = readFileSync(path.join(dist, 'index.html'), 'utf8');
+  assert.match(home, /<meta property="og:image" content="https:\/\/[^"]+\/og\.png">/);
+  assert.match(home, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.doesNotMatch(home, /<img\b|src="[^"]*og\.png/, 'no page loads the picture');
 });
 
 test('[AC10] every built page draws its art as accessible inline SVG with no image or external reference', () => {

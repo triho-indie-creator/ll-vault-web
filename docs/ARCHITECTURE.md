@@ -72,5 +72,5 @@ Direction is enforced by `tests/conventions.test.mjs` (`render-pure`, `no-consol
 ## Data and runtime files
 
 - Inputs: `site.json`, `apps/*.json`, `products/*.json`, `published-urls.txt`, `site/_headers` — all committed and owner-edited.
-- Output: `dist/` (`index.html`, `privacy/index.html`, `<slug>/privacy/index.html`, `<slug>/support/index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `_headers`). Temporary `dist.tmp-*` dirs exist only during a build.
+- Output: `dist/` (`index.html`, `privacy/index.html`, `<slug>/privacy/index.html`, `<slug>/support/index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `_headers`, and `og.png` when `site/og.png` exists). Temporary `dist.tmp-*` dirs exist only during a build.
 - Test output: `.llstudio-test-report.xml`, `test-results/`, `playwright-report/` — ignored by git.

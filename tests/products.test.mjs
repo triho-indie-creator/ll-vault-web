@@ -80,7 +80,7 @@ test('products: a listed product is a home card with escaped text and outside ht
   try {
     build({ root: p.root, outDir: p.dist });
     const main = mainOf(readFileSync(path.join(p.dist, 'index.html'), 'utf8'));
-    const card = main.slice(main.indexOf('<li class="feature">'), main.indexOf('class="cards"'));
+    const card = main.slice(main.indexOf('<li class="feature"'), main.indexOf('class="cards"'));
     assert.match(card, /<p class="kind">Game · Web, iPhone<\/p>\s*<h3>Moss Garden<\/h3>/);
     assert.match(card, /Grow &lt;b&gt;moss&lt;\/b&gt; &amp; more/);
     assert.match(card, /<a class="pill solid" href="https:\/\/moss\.example\.com\/play\/" rel="noopener">Play in your browser<span class="sr-only"> for Moss Garden<\/span>/);
@@ -142,5 +142,49 @@ test('home: the "Latest release" pill names the first shown product, escaped, an
     assert.ok(!readFileSync(path.join(empty.dist, 'index.html'), 'utf8').includes('class="latest"'));
   } finally {
     empty.cleanup();
+  }
+});
+
+test('seo: llms.txt, canonical links and schema.org microdata are built from the data', () => {
+  const p = buildWith(productFixture());
+  try {
+    build({ root: p.root, outDir: p.dist });
+    const llms = readFileSync(path.join(p.dist, 'llms.txt'), 'utf8');
+    assert.match(llms, /^# LLVault Studio\n/);
+    assert.match(llms, /- \[Moss Garden\]\(https:\/\/moss\.example\.com\/play\/\): Game, Web, iPhone\. Grow a quiet garden\./);
+    assert.match(llms, /\[Website privacy policy\]\(https:\/\/[^)]+\/privacy\/\)/);
+    const home = readFileSync(path.join(p.dist, 'index.html'), 'utf8');
+    assert.match(home, /<link rel="canonical" href="\/">/);
+    assert.match(home, /itemtype="https:\/\/schema\.org\/Organization"/);
+    assert.match(home, /itemtype="https:\/\/schema\.org\/VideoGame">\s*<meta itemprop="name" content="Moss Garden">/);
+    const faq = /<section class="faq"[\s\S]*?<\/section>/.exec(home)[0];
+    assert.match(faq, /itemtype="https:\/\/schema\.org\/FAQPage"/);
+    assert.equal([...faq.matchAll(/itemtype="https:\/\/schema\.org\/Question"/g)].length, 4);
+    assert.equal([...faq.matchAll(/itemprop="text"/g)].length, 4);
+    assert.match(faq, /Our latest release is Moss Garden: grow a quiet garden\./);
+    assert.match(readFileSync(path.join(p.dist, 'privacy/index.html'), 'utf8'), /<link rel="canonical" href="\/privacy\/">/);
+  } finally {
+    p.cleanup();
+  }
+});
+
+test('og image: site/og.png that is not a 1200 × 630 PNG stops the build; without one, pages keep the small card', () => {
+  const bad = makeProject();
+  try {
+    bad.write('site/og.png', 'not a picture');
+    assert.throws(() => build({ root: bad.root, outDir: bad.dist }), (err) => err instanceof BuildFailure
+      && err.errors.some((e) => e.file === 'site/og.png' && /1200 × 630 PNG/.test(e.message)));
+  } finally {
+    bad.cleanup();
+  }
+  const none = makeProject();
+  try {
+    build({ root: none.root, outDir: none.dist });
+    const home = readFileSync(path.join(none.dist, 'index.html'), 'utf8');
+    assert.doesNotMatch(home, /og:image/);
+    assert.match(home, /<meta name="twitter:card" content="summary">/);
+    assert.ok(!existsSync(path.join(none.dist, 'og.png')));
+  } finally {
+    none.cleanup();
   }
 });

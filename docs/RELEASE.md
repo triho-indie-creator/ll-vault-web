@@ -31,8 +31,16 @@ The pages are not legal advice (see `README.md`).
    because of `wrangler.toml`, add `--force` to this one command only.
 3. **[owner] Attach the domains.** Cloudflare dashboard → Workers & Pages → `llvault` → Custom domains:
    add `llvault.com`, then `www.llvault.com`. Redirect `www.llvault.com` to `https://llvault.com` with a 301
-   (Rules → Redirect Rules, or a Bulk Redirect), so there is one address. Leave Web Analytics **off**: the
-   site privacy policy says the site runs no analytics.
+   (Rules → Redirect Rules, or a Bulk Redirect), so there is one address. Type the URLs in the rule by hand:
+   a pasted one can carry an invisible character and the form then says the protocol is missing. Leave Web
+   Analytics **off**: the site privacy policy says the site runs no analytics. It can also be on at the
+   zone: Web Analytics → `llvault.com` → Real User Measurements (RUM) must be **Disable**, not "Enable"
+   (which injects a JS snippet).
+   Turn **Email Address Obfuscation off** (`llvault.com` → Security → Settings, or Scrape Shield). It is on
+   by default: Cloudflare rewrites every address into "[email protected]" and injects a decoding script,
+   which the site's CSP blocks, so visitors and App Review see no address and the mail buttons break (seen
+   2026-12-09). Leave Bot Fight Mode, Rocket Loader and anything else that injects a script off too. Check:
+   the live `index.html`, `privacy/index.html` and each app's pages must be byte-identical to `dist/`.
 4. **[owner] Email Routing.** Cloudflare dashboard → `llvault.com` → Email → Email Routing: enable it and
    let Cloudflare add its MX and TXT records. Add a custom address `support` that forwards to your own
    mailbox. Cloudflare sends a verification message to that destination mailbox: open it and **verify the
@@ -40,10 +48,17 @@ The pages are not legal advice (see `README.md`).
    another account and check that it arrives. Your own mailbox address stays in Cloudflare only: it is never
    written in this repository or on the site.
 
+5. **[owner] Search engines** (once the site is live). Google Search Console: add the **Domain** property
+   `llvault.com`, verify with the DNS TXT record (Cloudflare dashboard → DNS → add TXT on `@`), then submit
+   `https://llvault.com/sitemap.xml`. Bing Webmaster Tools: import the site from Search Console. Cloudflare →
+   Caching → Configuration → **Crawler Hints** on (tells IndexNow engines when pages change; injects nothing).
+   Security → Bots: **Block AI bots** and **AI Labyrinth** off, and "Manage robots.txt" off, so answer engines
+   may read the pages and `robots.txt` stays the built file.
+
 ### Each release
 
-5. **[owner] Review and merge** the studio's pull request into `main` once its checks are green.
-6. **[owner] Preview deploy** (optional, recommended for a new app or a new page), from an up-to-date
+6. **[owner] Review and merge** the studio's pull request into `main` once its checks are green.
+7. **[owner] Preview deploy** (optional, recommended for a new app or a new page), from an up-to-date
    `main` after `npm run build`:
 
    ```bash
@@ -52,14 +67,14 @@ The pages are not legal advice (see `README.md`).
 
    Open `https://preview.llvault.pages.dev/<slug>/privacy` and `/<slug>/support` on iPhone Safari and check
    the heading, the "Last updated" date and the support@llvault.com link.
-7. **[owner] Production deploy**, from `main`, right after the build and the checks in "Studio steps":
+8. **[owner] Production deploy**, from `main`, right after the build and the checks in "Studio steps":
 
    ```bash
    npm run build
    npx wrangler pages deploy dist --project-name llvault --branch main
    ```
 
-8. **[owner] After the deploy.** Open `https://llvault.com/<slug>/privacy` and `/<slug>/support` on iPhone
+9. **[owner] After the deploy.** Open `https://llvault.com/<slug>/privacy` and `/<slug>/support` on iPhone
    Safari, with and without the trailing `/`. If the release removed files, purge the cache (Cloudflare
    dashboard → `llvault.com` → Caching → Configuration → Purge Everything). Delete old deployments you do not
    want public: `npx wrangler pages deployment list --project-name llvault`, then
@@ -77,7 +92,7 @@ The pages are not legal advice (see `README.md`).
    ```
 
 3. **[studio] Check `dist/`:** it holds `index.html`, `privacy/index.html`, `<slug>/privacy/index.html` and
-   `<slug>/support/index.html` for every app, `404.html`, `sitemap.xml`, `robots.txt` and `_headers`; no
+   `<slug>/support/index.html` for every app, `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt` and `_headers`; no
    `dist/<slug>/privacy.html`. Run `npm run dev` and open the changed pages at 390 px wide.
 4. **[studio] Open the pull request** with what changed and the command output above. It is merged after
    the owner approves; the studio never deploys.

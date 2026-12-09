@@ -14,6 +14,7 @@ import { renderAppSupport } from './render/pages/app-support.mjs';
 import { renderNotFound } from './render/pages/not-found.mjs';
 import { renderSitemap } from './render/sitemap.mjs';
 import { renderRobots } from './render/robots.mjs';
+import { renderLlms } from './render/llms.mjs';
 import { PRODUCT_ART } from './render/art/products.mjs';
 
 export { BuildError, BuildFailure };
@@ -29,7 +30,9 @@ export function fileForPath(urlPath) {
  * @returns {{ pages: Map<string, { file: string, content: string }>, files: Map<string, string>, notes: string[] }}
  *   pages: URL path (no trailing slash, "/" for home) → page; files: every output file → content.
  */
-export function planSite({ site, apps, products = [], headers }) {
+export function planSite({ site: data, apps, products = [], headers, ogImage }) {
+  // The share picture's path rides along with the site values, so every page can name it.
+  const site = ogImage ? { ...data, ogImage: '/og.png' } : data;
   const pages = new Map();
   const addPage = (urlPath, content) => pages.set(urlPath, { file: fileForPath(urlPath), content });
 
@@ -55,7 +58,9 @@ export function planSite({ site, apps, products = [], headers }) {
   files.set('404.html', renderNotFound({ site, apps }));
   files.set('sitemap.xml', renderSitemap({ baseUrl: site.baseUrl, entries: sitemapEntries }));
   files.set('robots.txt', renderRobots({ baseUrl: site.baseUrl }));
+  files.set('llms.txt', renderLlms({ site, apps, products }));
   files.set('_headers', headers);
+  if (ogImage) files.set('og.png', ogImage);
 
   const notes = apps.filter((a) => !a.listed).map((a) => `Note: ${a.file} has listed=false: pages generated with noindex, left out of the home page and sitemap.`);
   if (listed.length === 0) {

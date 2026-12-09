@@ -14,6 +14,7 @@ Overwritten each session; not a log.
 ## Notes for the next session
 
 - 2026-12-09 — Home page upgrade inside Sunny Works (owner request, committed on `dev`): Genlar product card from `products/genlar.json`, redrawn station scenes with Rivet in each, running band, station chips, "Three promises", contact card, skyline, tab icon and Open Graph meta, new "Sunrise LL" logo, redrawn station scenes, upgraded legal pages and 404. Owner decisions the same day: no pause control (animation always runs), and Sticker Post is `listed: false` until it is on the App Store. Waiting for the owner's look at `npm run dev`.
+- 2026-12-09 — SEO/GEO/AEO: canonical links, schema.org microdata, a Common questions section, `llms.txt`, and the share picture `og.png` (owner approved one image file). X profile pictures in `brand/x/`. Owner steps for Search Console, Bing and Cloudflare bots: `docs/RELEASE.md` step 5.
 - When Sticker Post is released: set `"listed": true` in `apps/stickerpost.json` and put the listed-app sentence back in `tests/fixtures/legal-text-base.json` (`/privacy/`).
 
 - `npm run build` is the real build (T3). All five page kinds are complete (T4, T5); copy follows the UX spec.

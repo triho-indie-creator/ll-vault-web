@@ -52,11 +52,16 @@ export function layout({ site, title, main, description, noindex = false, app, c
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${noindex ? raw('<meta name="robots" content="noindex">\n') : ''}<title>${fullTitle}</title>
+${path ? html`<link rel="canonical" href="${path}">\n` : ''}
 ${description ? html`<meta name="description" content="${description}">\n` : ''}<meta name="color-scheme" content="light">
 <meta property="og:site_name" content="${site.siteName}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${fullTitle}">
-${description ? html`<meta property="og:description" content="${description}">\n` : ''}${path ? html`<meta property="og:url" content="${site.baseUrl}${path}">\n` : ''}<meta name="twitter:card" content="summary">
+${description ? html`<meta property="og:description" content="${description}">\n` : ''}${path ? html`<meta property="og:url" content="${site.baseUrl}${path}">\n` : ''}${site.ogImage ? html`<meta property="og:image" content="${site.baseUrl}${site.ogImage}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${site.siteName}: Rivet the robot in front of a small industrial park">
+<meta name="twitter:card" content="summary_large_image">` : raw('<meta name="twitter:card" content="summary">')}
 <link rel="icon" type="image/svg+xml" href="${FAVICON}">
 <style>${raw(STYLES)}</style>
 </head>

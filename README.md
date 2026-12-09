@@ -74,6 +74,8 @@ Deploy the contents of `dist/` to Cloudflare Pages; see [docs/RELEASE.md](docs/R
 | `<slug>/support/index.html` | `/<slug>/support/` — the app's support page |
 | `404.html` | any unknown path |
 | `sitemap.xml`, `robots.txt` | generated from `baseUrl` |
+| `site/og.png` | the link-preview picture, copied to `dist/og.png`; redraw with `node tools/og-image.mjs` (must stay 1200 × 630 PNG) |
+| `llms.txt` | a Markdown map of the studio, shown products, listed apps and policies for AI answer engines (llmstxt.org), from the same data as the pages |
 | `_headers` | copied unchanged from `site/_headers` (security headers for Cloudflare Pages) |
 
 Every page except `/` and the 404 page is written as `<path>/index.html`, so it opens both with and

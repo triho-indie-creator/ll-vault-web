@@ -21,7 +21,14 @@ const tags = (items) => (items.length === 0 ? '' : html`<ul class="tags">${items
 
 /** A product that lives on its own website: drawing, pitch and outside links. */
 const productCard = (p) => html`
-        <li class="feature">
+        <li class="feature" itemscope itemtype="${p.kind === 'Game' ? 'https://schema.org/VideoGame' : 'https://schema.org/SoftwareApplication'}">
+          <meta itemprop="name" content="${p.name}">
+          <meta itemprop="alternativeHeadline" content="${p.tagline}">
+          <meta itemprop="description" content="${p.description}">
+          <meta itemprop="applicationCategory" content="${p.kind}">
+          <meta itemprop="operatingSystem" content="${p.platforms.join(', ')}">
+          <meta itemprop="url" content="${p.links[0].url}">${p.links.slice(1).map((l) => html`
+          <meta itemprop="sameAs" content="${l.url}">`)}
           <div class="feature-art">${(PRODUCT_ART[p.art] ?? plainArt)()}</div>
           <div class="feature-body">
             <p class="kind">${p.kind} · ${p.platforms.join(', ')}</p>
@@ -93,12 +100,31 @@ const values = (site) => [
   ['reply', 'A person replies', `Write to ${site.supportEmail} and a person answers within ${site.responseTime}.`],
 ];
 
+/**
+ * Common questions, answered from site.json and the shown products: visible text first
+ * (for people and answer engines), marked up as a schema.org FAQPage.
+ */
+function faq(site, shown) {
+  const latest = shown.length === 0 ? '' : ` Our latest release is ${shown[0].name}: ${shown[0].tagline.charAt(0).toLowerCase()}${shown[0].tagline.slice(1)}.`;
+  return [
+    [`What does ${site.siteName} make?`, `Games, apps and websites, from idea to release.${latest}`],
+    [`Where is ${site.siteName} based?`, `In ${site.country}. ${site.siteName} is a small independent studio.`],
+    ['Do your apps and games collect personal data?', 'Each product has its own plain-language privacy policy that matches its store privacy label, linked from this page. This website sets no cookies and runs no analytics or trackers.'],
+    ['How do I get help or ask for my data to be deleted?', `Email ${site.supportEmail}. A person replies within ${site.responseTime}, and a request to delete your data is confirmed within ${site.deletionAckTime}.`],
+  ];
+}
+
 /** @returns {string} */
 export function renderHome({ site, apps, products = [] }) {
   const listed = apps.filter((a) => a.listed);
   const shown = products.filter((p) => p.listed);
   const main = html`
-<div class="hero-band">
+<div class="hero-band" itemscope itemtype="https://schema.org/Organization">
+  <meta itemprop="url" content="${site.baseUrl}/">
+  <meta itemprop="name" content="${site.siteName}">
+  <meta itemprop="email" content="${site.supportEmail}">
+  <meta itemprop="description" content="${site.siteName} is an independent studio in ${site.country} that makes games, apps and websites.">
+  <meta itemprop="foundingLocation" content="${site.country}">
   <div class="wrap hero-grid">
     <div class="hero-text">
       <p class="eyebrow"><i></i><i></i><i></i>Independent studio, ${site.country}</p>
@@ -147,6 +173,18 @@ ${SCENES.map(story)}
         <p>${text}</p>
       </li>`)}
     </ul>
+  </div>
+</section>
+<section class="faq" id="questions" aria-labelledby="h-questions" itemscope itemtype="https://schema.org/FAQPage">
+  <div class="wrap">
+    <p class="eyebrow"><i></i><i></i><i></i>Good to know</p>
+    <h2 id="h-questions">Common questions</h2>
+    <div class="faq-grid">${faq(site, shown).map(([q, a]) => html`
+      <div class="qa" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <h3 itemprop="name">${q}</h3>
+        <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">${a}</p></div>
+      </div>`)}
+    </div>
   </div>
 </section>
 <section class="contact" id="contact" aria-labelledby="h-contact">
