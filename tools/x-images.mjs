@@ -1,7 +1,8 @@
 // Draws the pictures for the studio's X (Twitter) profile into brand/x/, from the site's own
 // art and tokens: the profile picture (1000 × 1000; X shows it as a circle) and the header
 // (3000 × 1000, the 3:1 X asks for; the iPhone app lays the status bar and the back and
-// search buttons over the top fifth and both top corners, so words and Rivet sit lower and inward; X covers its lower left with the profile picture and crops the edges on
+// search buttons over the top fifth and both sides (and trims about 6% off each side), so words
+// and Rivet sit lower and between x 330 and 1200; X covers its lower left with the profile picture and crops the edges on
 // phones, so nothing important sits there). Not part of the build and not deployed.
 //
 //   node tools/x-images.mjs
@@ -36,13 +37,13 @@ const header = doc(1500, 500, `
 .h::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--sky) 2px,transparent 2px);background-size:30px 30px;opacity:.35}
 .h-sky{position:absolute;left:0;right:0;bottom:0;height:230px}
 .h-sky svg{display:block;width:100%;height:100%}
-.h-text{position:absolute;z-index:1;left:430px;top:118px;width:640px}
+.h-text{position:absolute;z-index:1;left:330px;top:118px;width:640px}
 .h-text h1{margin:0;font-size:64px;line-height:1;letter-spacing:-.05em}
 .h-row{display:flex;align-items:center;gap:22px;margin-top:18px}
 .h-text p{margin:0;font-size:24px;line-height:1.35;color:var(--muted)}
 .h-url{display:inline-block;padding:8px 20px;border:3px solid var(--text);border-radius:999px;background:var(--sun);
   font-weight:900;font-size:21px;box-shadow:4px 4px 0 var(--text)}
-.h-rivet{position:absolute;right:190px;top:92px;width:230px}
+.h-rivet{position:absolute;right:300px;top:118px;width:210px}
 .h-rivet svg{display:block;width:100%;height:auto}`, `<div class="h">
 <div class="h-sky">${skyline()}</div>
 <div class="h-text"><h1>Games. Apps. <span class="mark-word">Web.</span></h1>
