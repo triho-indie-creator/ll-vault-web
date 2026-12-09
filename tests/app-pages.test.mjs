@@ -179,13 +179,13 @@ test('app privacy (AC13): no change-history or revision list; the only date is "
 
 // ---------- AC16 / AC17: support page ----------
 
-test('app support (AC16): /stickerpost/support has the mailto support link and a 2-business-day reply', () => {
+test('app support (AC16): /stickerpost/support has the mailto support link and a 5-business-day reply', () => {
   const b = buildCommitted();
   try {
     const page = b.read('stickerpost/support/index.html');
     assert.match(page, /<h1>Sticker Post Support<\/h1>/);
     assert.ok(page.includes(`href="mailto:${SUPPORT}`), 'mailto link');
-    assert.match(textOf(section(page, 'contact')), /reply within 2 business days/);
+    assert.match(textOf(section(page, 'contact')), /reply within 5 business days/);
     assert.match(page, /href="\/stickerpost\/privacy\/"/);
   } finally {
     b.cleanup();

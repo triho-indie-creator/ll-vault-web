@@ -4,11 +4,11 @@
   "seller": "Tri Ho",
   "country": "Vietnam",
   "supportEmail": "support@llvault.com",
-  "responseTime": "2 business days",
+  "responseTime": "5 business days",
   "deletionAckTime": "2 business days",
   "deletionCompleteTime": "20 days",
   "consentWithdrawalTime": "15 days",
-  "privacyLastUpdated": "2026-12-08",
+  "privacyLastUpdated": "2026-12-09",
   "social": [
     { "label": "@LLVaultStudio on X", "url": "https://x.com/LLVaultStudio" }
   ]

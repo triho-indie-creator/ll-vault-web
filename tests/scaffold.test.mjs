@@ -57,7 +57,7 @@ test('committed data: site.json and apps/stickerpost.json hold the owner-supplie
   assert.equal(site.baseUrl, 'https://llvault.com');
   assert.equal(site.supportEmail, 'support@llvault.com');
   assert.equal(site.country, 'Vietnam');
-  assert.equal(site.responseTime, '2 business days');
+  assert.equal(site.responseTime, '5 business days');
   assert.equal(typeof site.seller, 'string');
   assert.ok(site.seller.length > 0);
   const app = JSON.parse(read('apps/stickerpost.json'));

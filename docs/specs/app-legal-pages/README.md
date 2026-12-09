@@ -21,7 +21,7 @@ Apple reviewers (often on iPhone), app users who want to read the policy, contac
 Title `<App> Privacy Policy`. Sections: data collected (or 'does not collect any data'); for collected data, each entry with category, purpose, identity link and tracking; third parties; retention and deletion; how to withdraw consent or request deletion (link to the support page and the support email); responsible party (seller from site.json, Vietnam, support email); children; 'Last updated'. There is no change-history list; history lives in Git.
 
 ## Support page content
-The support email as a mailto link, the response time (2 business days), and how to request data deletion or withdraw consent by email, with deadlines: acknowledgement within 2 business days, deletion completed within 20 days, consent withdrawal completed within 15 days. All values come from site.json. For a Data Not Collected app, the page explains that all data stays on the device and deleting the app deletes it. It links back to the app's privacy page.
+The support email as a mailto link, the response time (5 business days; owner decision 2026-12-09, was 2), and how to request data deletion or withdraw consent by email, with deadlines: acknowledgement within 2 business days, deletion completed within 20 days, consent withdrawal completed within 15 days. All values come from site.json. For a Data Not Collected app, the page explains that all data stays on the device and deleting the app deletes it. It links back to the app's privacy page.
 
 ## UI
 Plain, high-contrast, readable text pages that print well and work on a 390px-wide phone without horizontal scrolling. No scripts.
@@ -47,7 +47,7 @@ Each apps/<slug>.json stores the App Privacy answer (appPrivacyAnswer), the list
 ### Per-app support page
 /<slug>/support gives the support email, the response time, and instructions for requesting data deletion or withdrawing consent, with processing deadlines taken from site.json.
 
-- ✅ /stickerpost/support contains a mailto:support@llvault.com link and states a response within 2 business days. Both values come from site.json: a fixture with a different email or response time changes the page. — *passed*
+- ✅ /stickerpost/support contains a mailto:support@llvault.com link and states a response within 5 business days. Both values come from site.json: a fixture with a different email or response time changes the page. — *passed*
 - ✅ /stickerpost/support explains how to request data deletion or withdraw consent by email, and states: acknowledgement within 2 business days, deletion completed within 20 days, withdrawal of consent completed within 15 days. — *passed*
 - ✅ For an app whose appPrivacyAnswer is "Data Not Collected", the support page explains that all app data stays on the device and deleting the app deletes it. For a "Data Collected" fixture app, that sentence is absent. — *passed*
 - ✅ Served from dist/ in a browser, /stickerpost/support shows the support@llvault.com mailto link and a link back to /stickerpost/privacy. — *passed*

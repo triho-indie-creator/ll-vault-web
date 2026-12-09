@@ -92,7 +92,7 @@ Every field is required. Text fields must be non-empty strings.
 | `seller` | (see `site.json`) | The seller as shown on the App Store: the responsible party named on every privacy page. This is the **only** place the seller name is written; code, docs and tests read it from here. Changing it changes every page. |
 | `country` | `"Vietnam"` | The seller's country, shown next to the seller as the responsible party. |
 | `supportEmail` | `"support@llvault.com"` | The one contact address on the site, used for every `mailto:` link. Never put a personal mailbox here. |
-| `responseTime` | `"2 business days"` | How soon support replies. Shown on the support pages and in the policies. |
+| `responseTime` | `"5 business days"` | How soon support replies. Shown on the support pages and in the policies. |
 | `deletionAckTime` | `"2 business days"` | How soon we confirm that a deletion or consent-withdrawal request was received. |
 | `deletionCompleteTime` | `"20 days"` | How soon a data deletion request is completed. |
 | `consentWithdrawalTime` | `"15 days"` | How soon a withdrawal of consent is completed. |

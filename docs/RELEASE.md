@@ -47,6 +47,15 @@ The pages are not legal advice (see `README.md`).
    destination**; until then nothing is forwarded. Then send a test message to support@llvault.com from
    another account and check that it arrives. Your own mailbox address stays in Cloudflare only: it is never
    written in this repository or on the site.
+   **Instant acknowledgement** (covers the 2-business-day `deletionAckTime` without you doing anything):
+   in that mailbox, make a filter for mail sent *to* support@llvault.com whose action is an automatic reply
+   (in Gmail: Settings → Advanced → Templates on, save a template, then a filter → "Send template"). Text:
+   "We received your message and will reply within 5 business days. If you asked us to delete your data or
+   withdraw consent, this confirms we received your request." Keep it in step with `responseTime`.
+   **Reply as support@llvault.com**, not as your own mailbox: Email Routing only receives. Add a free SMTP
+   sender (for example Resend or Brevo) with llvault.com verified, then in Gmail → Settings → Accounts →
+   "Send mail as" add support@llvault.com with that SMTP. Test: reply to a test message and check the
+   From line shows support@llvault.com.
 
 5. **[owner] Search engines** (once the site is live). Google Search Console: add the **Domain** property
    `llvault.com`, verify with the DNS TXT record (Cloudflare dashboard → DNS → add TXT on `@`), then submit

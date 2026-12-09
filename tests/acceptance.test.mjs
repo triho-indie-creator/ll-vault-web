@@ -405,7 +405,7 @@ test('[AC16] the support page has the mailto link and reply time from site.json'
   try {
     const page = b.read('stickerpost/support/index.html');
     assert.ok(hrefs(page).some((h) => h === `mailto:${SUPPORT}` || h.startsWith(`mailto:${SUPPORT}?`)));
-    assert.match(textOf(page), /within 2 business days/);
+    assert.match(textOf(page), /within 5 business days/);
   } finally {
     b.cleanup();
   }
