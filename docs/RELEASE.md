@@ -47,11 +47,23 @@ The pages are not legal advice (see `README.md`).
    destination**; until then nothing is forwarded. Then send a test message to support@llvault.com from
    another account and check that it arrives. Your own mailbox address stays in Cloudflare only: it is never
    written in this repository or on the site.
-   **Instant acknowledgement** (covers the 2-business-day `deletionAckTime` without you doing anything):
-   in that mailbox, make a filter for mail sent *to* support@llvault.com whose action is an automatic reply
-   (in Gmail: Settings → Advanced → Templates on, save a template, then a filter → "Send template"). Text:
-   "We received your message and will reply within 5 business days. If you asked us to delete your data or
-   withdraw consent, this confirms we received your request." Keep it in step with `responseTime`.
+   **Instant acknowledgement** (covers the 2-business-day `deletionAckTime` without you doing anything)
+   comes from the Email Worker in `workers/support-mail/`: it forwards each message to your mailbox and
+   replies to the sender at once from support@llvault.com, with text built from `site.json`. Do not use a
+   Gmail filter auto-reply: it answers from your Gmail address and to Cloudflare's rewritten sender, so it
+   never arrives (tested 2026-12-09). Set up, from the repository root:
+
+   ```bash
+   npx wrangler deploy -c workers/support-mail/wrangler.toml
+   npx wrangler secret put FORWARD_TO -c workers/support-mail/wrangler.toml   # type your mailbox address
+   ```
+
+   Then Cloudflare dashboard → `llvault.com` → Email → Email Routing → Routing rules → `support` → Edit →
+   action **Send to a Worker** → `llvault-support-mail`. Test from another account: the message reaches
+   your mailbox and the sender gets the acknowledgement from support@llvault.com. Redeploy the Worker after
+   changing `responseTime` or `siteName`. Cloudflare only allows the reply when the incoming mail passes
+   DMARC; mail that fails is still forwarded, just not acknowledged. Logs: `npx wrangler tail -c
+   workers/support-mail/wrangler.toml`.
    **Reply as support@llvault.com**, not as your own mailbox: Email Routing only receives. Add a free SMTP
    sender (for example Resend or Brevo) with llvault.com verified, then in Gmail → Settings → Accounts →
    "Send mail as" add support@llvault.com with that SMTP. Test: reply to a test message and check the
@@ -123,6 +135,9 @@ submitted does. Apple compares the policy with the App Privacy answer.
       or tracking domain the JSON does not declare.
 - [ ] `lastUpdated` changed if anything above changed, and the site was built and deployed after that.
 - [ ] The live `https://llvault.com/<slug>/privacy` shows the result.
+- [ ] Support mail is ready (step 4): a test message to support@llvault.com arrives, gets the instant
+      auto-reply, and a reply to it shows support@llvault.com in the From line ("Send mail as" with an SMTP
+      sender; if that sender's DNS records are added, edit the one SPF record instead of adding a second).
 
 When every box is checked, record it below in the same change as any data fix, with the date, the app
 version and build number, and the word `confirmed`. Do not submit while an item is unchecked.

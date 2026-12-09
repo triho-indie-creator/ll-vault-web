@@ -1,0 +1,7 @@
+# Email Worker for support@llvault.com. Separate from the Pages site (../../wrangler.toml).
+# Secret FORWARD_TO (the owner's mailbox, a verified Email Routing destination) is set with
+# `npx wrangler secret put FORWARD_TO -c workers/support-mail/wrangler.toml`; it is never committed.
+name = "llvault-support-mail"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
