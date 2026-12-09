@@ -177,6 +177,8 @@ li{margin-bottom:var(--s2)}
 .foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--s4)}
 .foot li{margin:0}
 .foot a{display:inline-flex;align-items:center;min-height:44px}
+/* Links that stand alone on their line (not inside a sentence) get a 44px target. */
+.tap,.facts dd>a{display:inline-flex;align-items:center;min-height:44px}
 .foot p{margin:0;font-weight:700;color:var(--text)}
 
 /* SVG pivots */
