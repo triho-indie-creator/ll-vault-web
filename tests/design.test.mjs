@@ -254,7 +254,7 @@ test('design: every page has the shared shell — skip link first, landmarks, on
       const body = /<body>([\s\S]*)<\/body>/.exec(page)[1];
       const firstFocusable = /<(a|button|input|select|textarea)\b[^>]*>/.exec(body)[0];
       assert.equal(firstFocusable, '<a class="skip" href="#content">', `${name}: skip link must come first`);
-      assert.match(page, /<header class="site">[\s\S]*<a class="brand" href="\/"><span class="mark" aria-hidden="true"><\/span>/, `${name}: wordmark`);
+      assert.match(page, /<header class="site">[\s\S]*<a class="brand" href="\/"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>LLVault Studio<\/a>/, `${name}: wordmark with the decorative robot-head mark`);
       assert.match(page, /<main id="content"/, `${name}: main#content`);
       assert.match(page, /<footer class="foot">/, `${name}: footer`);
       assert.equal(page.match(/<h1[\s>]/g)?.length, 1, `${name}: exactly one H1`);

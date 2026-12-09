@@ -2,6 +2,7 @@
 // title, optional noindex, the single inline <style>, header and footer.
 import { html, raw } from './html.mjs';
 import { STYLES } from './styles.mjs';
+import { mascotHead } from './art/mascot.mjs';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
@@ -46,7 +47,7 @@ ${description ? html`<meta name="description" content="${description}">\n` : ''}
 <a class="skip" href="#content">Skip to content</a>
 <header class="site">
   <div class="site-inner">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>${site.siteName}</a>${appNav(app, current)}
+    <a class="brand" href="/">${mascotHead()}${site.siteName}</a>${appNav(app, current)}
   </div>
 </header>
 <main id="content" class="${mainClass}">
