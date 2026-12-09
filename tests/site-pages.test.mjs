@@ -212,8 +212,11 @@ test('pages (AC3): home, /privacy and 404 have no script, handler or foreign res
       assert.doesNotMatch(page, /<script\b/i, f);
       assert.doesNotMatch(page, /<[a-z][^<>]*\son[a-z]+\s*=/i, f);
       for (const m of page.matchAll(/\ssrc\s*=\s*["']?([^"'\s>]*)/gi)) assert.ok(/^(\/[^/]|data:)/.test(m[1]), `${f} src ${m[1]}`);
-      // "/" alone is the home page's canonical link: root-absolute and same-origin.
-      for (const m of page.matchAll(/<link\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)/gi)) assert.ok(/^(\/(?!\/)|data:)/.test(m[1]), `${f} link ${m[1]}`);
+      // rel=canonical names the page's own absolute URL and loads nothing, so it is not a resource.
+      for (const m of page.matchAll(/<link\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)[^>]*>/gi)) {
+        if (/\srel="canonical"/.test(m[0])) assert.ok(m[1].startsWith('https://'), `${f} canonical ${m[1]}`);
+        else assert.ok(/^(\/(?!\/)|data:)/.test(m[1]), `${f} link ${m[1]}`);
+      }
       assert.doesNotMatch(page, /url\(\s*["']?(https?:)?\/\//i, f);
     }
   } finally {

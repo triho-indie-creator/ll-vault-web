@@ -187,7 +187,7 @@ test('seo: llms.txt, canonical links and schema.org microdata are built from the
     assert.match(llms, /- \[Moss Garden\]\(https:\/\/moss\.example\.com\/play\/\): Game, Web, iPhone\. Grow a quiet garden\./);
     assert.match(llms, /\[Website privacy policy\]\(https:\/\/[^)]+\/privacy\/\)/);
     const home = readFileSync(path.join(p.dist, 'index.html'), 'utf8');
-    assert.match(home, /<link rel="canonical" href="\/">/);
+    assert.ok(home.includes(`<link rel="canonical" href="${siteFixture().baseUrl}/">`), 'absolute canonical');
     assert.match(home, /itemtype="https:\/\/schema\.org\/Organization"/);
     assert.match(home, /itemtype="https:\/\/schema\.org\/VideoGame">\s*<meta itemprop="name" content="Moss Garden">/);
     const faq = /<section class="faq"[\s\S]*?<\/section>/.exec(home)[0];
@@ -195,7 +195,7 @@ test('seo: llms.txt, canonical links and schema.org microdata are built from the
     assert.equal([...faq.matchAll(/itemtype="https:\/\/schema\.org\/Question"/g)].length, 4);
     assert.equal([...faq.matchAll(/itemprop="text"/g)].length, 4);
     assert.match(faq, /Our latest release is Moss Garden: grow a quiet garden\./);
-    assert.match(readFileSync(path.join(p.dist, 'privacy/index.html'), 'utf8'), /<link rel="canonical" href="\/privacy\/">/);
+    assert.ok(readFileSync(path.join(p.dist, 'privacy/index.html'), 'utf8').includes(`<link rel="canonical" href="${siteFixture().baseUrl}/privacy/">`));
   } finally {
     p.cleanup();
   }

@@ -93,7 +93,10 @@ export function pageFindings(markup) {
   const local = (url) => url.startsWith('data:') || url.startsWith('#') || (url.startsWith('/') && !url.startsWith('//'))
     || (url !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith('//'));
   for (const m of markup.matchAll(/\s(?:src|srcset|poster|data|xlink:href)\s*=\s*["']?([^"'\s>]*)/gi)) if (!local(m[1])) found.push(`resource ${m[1]}`);
-  for (const m of markup.matchAll(/<(?:link|use|image|iframe|object|embed)\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)/gi)) if (!local(m[1])) found.push(`resource ${m[1]}`);
+  // rel=canonical loads nothing: it names the page's own absolute URL.
+  for (const m of markup.matchAll(/<(?:link|use|image|iframe|object|embed)\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)[^>]*>/gi)) {
+    if (!/^<link\b[^>]*\srel="canonical"/i.test(m[0]) && !local(m[1])) found.push(`resource ${m[1]}`);
+  }
   for (const m of markup.matchAll(/url\(\s*["']?([^"')\s]*)/gi)) if (!local(m[1])) found.push(`url(${m[1]})`);
   for (const m of markup.matchAll(/@import\b/gi)) found.push(`@import at ${m.index}`);
   return found;
@@ -109,6 +112,8 @@ test('[AC18] the page checker flags scripts, handlers, stylesheet links and exte
   assert.equal(pageFindings('<svg><use href="https://cdn.example/s.svg#a"/></svg>').length, 1);
   assert.equal(pageFindings('<style>.a{background:url(https://cdn.example/a.png)}</style>').length, 1);
   assert.equal(pageFindings('<style>@import "/x.css";</style>').length, 1);
+  assert.deepEqual(pageFindings('<link rel="canonical" href="https://llvault.com/">'), []);
+  assert.equal(pageFindings('<link rel="icon" href="https://cdn.example/i.svg">').length, 1);
 });
 
 test('[AC18] no generated HTML page has a script, an on*= handler, a stylesheet link or an external resource', () => {

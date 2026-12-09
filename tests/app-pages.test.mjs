@@ -306,7 +306,8 @@ function scriptAndOriginFindings(markup) {
   for (const m of markup.matchAll(/<[a-z][^<>]*?\s(on[a-z]+)\s*=/gi)) found.push(`event handler ${m[1]}`);
   const sameOrigin = (url) => url.startsWith('data:') || (url.startsWith('/') && !url.startsWith('//')) || /^[#?.a-z0-9_-]/i.test(url) && !/^[a-z][a-z0-9+.-]*:/i.test(url);
   for (const m of markup.matchAll(/\ssrc\s*=\s*["']?([^"'\s>]*)/gi)) if (!sameOrigin(m[1])) found.push(`src=${m[1]}`);
-  for (const m of markup.matchAll(/<link\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)/gi)) if (!sameOrigin(m[1])) found.push(`link href=${m[1]}`);
+  // rel=canonical loads nothing: it names the page's own absolute URL.
+  for (const m of markup.matchAll(/<link\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)[^>]*>/gi)) if (!/\srel="canonical"/.test(m[0]) && !sameOrigin(m[1])) found.push(`link href=${m[1]}`);
   for (const m of markup.matchAll(/url\(\s*["']?([^"')\s]*)/gi)) if (!sameOrigin(m[1])) found.push(`url(${m[1]})`);
   for (const m of markup.matchAll(/@import\s+["']?([^"';\s]*)/gi)) found.push(`@import ${m[1]}`);
   return found;
@@ -319,6 +320,8 @@ test('pages (AC3): the checker flags scripts, handlers and foreign resources', (
   assert.equal(scriptAndOriginFindings('<img src="https://cdn.example/a.png">').length, 1);
   assert.equal(scriptAndOriginFindings('<img src="//cdn.example/a.png">').length, 1);
   assert.equal(scriptAndOriginFindings('<link rel="stylesheet" href="https://fonts.example/x.css">').length, 1);
+  assert.equal(scriptAndOriginFindings('<link rel="icon" href="https://cdn.example/i.svg">').length, 1);
+  assert.deepEqual(scriptAndOriginFindings('<link rel="canonical" href="https://llvault.com/privacy/">'), []);
   assert.equal(scriptAndOriginFindings('<style>@font-face{src:url(https://fonts.example/f.woff2)}</style>').length, 1);
   assert.equal(scriptAndOriginFindings('<style>@import "https://fonts.example/x.css";</style>').length, 1);
 });

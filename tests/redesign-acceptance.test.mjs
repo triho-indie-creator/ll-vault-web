@@ -35,7 +35,10 @@ function pageFindings(markup) {
   const local = (url) => url.startsWith('data:') || url.startsWith('#') || (url.startsWith('/') && !url.startsWith('//'))
     || (url !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith('//'));
   for (const m of markup.matchAll(/\s(?:src|srcset|poster|data|xlink:href)\s*=\s*["']?([^"'\s>]*)/gi)) if (!local(m[1])) found.push(`resource ${m[1]}`);
-  for (const m of markup.matchAll(/<(?:link|use|image|iframe|object|embed)\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)/gi)) if (!local(m[1])) found.push(`resource ${m[1]}`);
+  // rel=canonical loads nothing: it names the page's own absolute URL.
+  for (const m of markup.matchAll(/<(?:link|use|image|iframe|object|embed)\b[^>]*\shref\s*=\s*["']?([^"'\s>]*)[^>]*>/gi)) {
+    if (!/^<link\b[^>]*\srel="canonical"/i.test(m[0]) && !local(m[1])) found.push(`resource ${m[1]}`);
+  }
   for (const m of markup.matchAll(/url\(\s*["']?([^"')\s]*)/gi)) if (!local(m[1])) found.push(`url(${m[1]})`);
   if (/@import\b/i.test(markup)) found.push('@import');
   return found;
