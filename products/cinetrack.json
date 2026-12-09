@@ -11,7 +11,6 @@
   "art": "cinema",
   "links": [
     { "label": "Open CineTrack", "url": "https://cinetrack.tv/en" },
-    { "label": "cinetrack.tv", "url": "https://cinetrack.tv/" },
     { "label": "Privacy policy", "url": "https://cinetrack.tv/en/privacy" }
   ]
 }
