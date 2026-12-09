@@ -7,7 +7,7 @@ import path from 'node:path';
 import { build, BuildFailure } from '../src/build.mjs';
 import { validateProduct, isHttpsUrl } from '../src/data/validate.mjs';
 import { PRODUCT_ART, VALUE_ICONS, appIcon, plainArt } from '../src/render/art/products.mjs';
-import { repoRoot, makeProject } from './helpers/fixture.mjs';
+import { repoRoot, makeProject, siteFixture } from './helpers/fixture.mjs';
 
 const productFixture = (overrides = {}) => ({
   slug: 'moss-garden',
@@ -186,5 +186,27 @@ test('og image: site/og.png that is not a 1200 × 630 PNG stops the build; witho
     assert.ok(!existsSync(path.join(none.dist, 'og.png')));
   } finally {
     none.cleanup();
+  }
+});
+
+test('site.social: each profile is a footer link, a sameAs on the home page and a line in llms.txt; a bad url stops the build', () => {
+  const ok = makeProject({ site: { ...siteFixture(), social: [{ label: '@Moss on X', url: 'https://x.com/Moss' }] } });
+  try {
+    build({ root: ok.root, outDir: ok.dist });
+    for (const f of ['index.html', 'privacy/index.html', '404.html']) {
+      const foot = /<footer class="foot">[\s\S]*<\/footer>/.exec(readFileSync(path.join(ok.dist, f), 'utf8'))[0];
+      assert.match(foot, /<a href="https:\/\/x\.com\/Moss" rel="me noopener">@Moss on X <span aria-hidden="true">↗<\/span><\/a>/, f);
+    }
+    assert.match(readFileSync(path.join(ok.dist, 'index.html'), 'utf8'), /<meta itemprop="sameAs" content="https:\/\/x\.com\/Moss">/);
+    assert.match(readFileSync(path.join(ok.dist, 'llms.txt'), 'utf8'), /^- @Moss on X: https:\/\/x\.com\/Moss$/m);
+  } finally {
+    ok.cleanup();
+  }
+  const bad = makeProject({ site: { ...siteFixture(), social: [{ label: 'X', url: 'http://x.com/Moss' }, 'x'] } });
+  try {
+    assert.throws(() => build({ root: bad.root, outDir: bad.dist }), (err) => err instanceof BuildFailure
+      && err.errors.some((e) => e.field === 'social[0].url') && err.errors.some((e) => e.field === 'social[1]'));
+  } finally {
+    bad.cleanup();
   }
 });

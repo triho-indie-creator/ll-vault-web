@@ -61,7 +61,9 @@ ${description ? html`<meta property="og:description" content="${description}">\n
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${site.siteName}: Rivet the robot in front of a small industrial park">
-<meta name="twitter:card" content="summary_large_image">` : raw('<meta name="twitter:card" content="summary">')}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${site.baseUrl}${site.ogImage}">
+<meta name="twitter:image:alt" content="${site.siteName}: Rivet the robot in front of a small industrial park">` : raw('<meta name="twitter:card" content="summary">')}
 <link rel="icon" type="image/svg+xml" href="${FAVICON}">
 <style>${raw(STYLES)}</style>
 </head>
@@ -84,7 +86,8 @@ ${main}
     <ul>
       <li><a href="/"${aria('home')}>All apps</a></li>
       <li><a href="/privacy/"${aria('privacy')}>Site privacy</a></li>
-      <li><a href="mailto:${site.supportEmail}">${site.supportEmail}</a></li>
+${(site.social ?? []).map((s) => html`      <li><a href="${s.url}" rel="me noopener">${s.label} <span aria-hidden="true">↗</span></a></li>
+`)}      <li><a href="mailto:${site.supportEmail}">${site.supportEmail}</a></li>
     </ul>
   </div>
 </footer>

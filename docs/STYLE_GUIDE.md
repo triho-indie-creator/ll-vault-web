@@ -93,7 +93,7 @@ System stack (`--font`): `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 - **Deadline list**: bordered list, label left, bold tabular value right. **CTA**: accent pill, white text, 44px, full email address visible.
 - **Facts** (`<dl>`): one column on phones, 11rem label column from 40rem. **Data table**: `<caption>`, `<th scope="col">`, Yes/No as words.
 - **Tab icon**: Rivet's head as an inline SVG `data:` URI built in `layout.mjs` from the token values (`token()` in `styles.mjs`); no icon file. Every page also carries Open Graph title/description/url meta.
-- **Footer** (on `--surface`): "LLVault Studio · Games. Apps. Web.", a muted line with the country and "No cookies, no trackers.", All apps, Site privacy, support email.
+- **Footer** (on `--surface`): "LLVault Studio · Games. Apps. Web.", a muted line with the country and "No cookies, no trackers.", All apps, Site privacy, one link per `site.social` profile (label and ↗, `rel="me"`), support email.
 - Layout: page max 72rem, legal reading column max 42rem; rem units, no fixed widths.
 
 ## Accessibility floors

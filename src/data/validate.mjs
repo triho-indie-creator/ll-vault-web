@@ -92,6 +92,15 @@ export function validateSite(site, file = 'site.json') {
     c.fail('supportEmail', `must be an email address, got "${site.supportEmail}".`);
   }
   c.date(site, 'privacyLastUpdated');
+  // Optional: the studio's own profiles elsewhere, shown in the footer (label + https url).
+  if ('social' in site) {
+    if (!Array.isArray(site.social)) c.fail('social', `must be a list, got ${typeName(site.social)}.`);
+    else site.social.forEach((s, i) => {
+      if (!isPlainObject(s)) return c.fail(`social[${i}]`, `must be an object with label and url, got ${typeName(s)}.`);
+      c.string(s, 'label', `social[${i}].`);
+      if (c.string(s, 'url', `social[${i}].`) && !isHttpsUrl(s.url)) c.fail(`social[${i}].url`, `must be an https URL, got "${s.url}".`);
+    });
+  }
   return errors;
 }
 

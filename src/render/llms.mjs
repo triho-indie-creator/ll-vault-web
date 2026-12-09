@@ -16,6 +16,7 @@ export function renderLlms({ site, apps, products = [] }) {
     `> ${site.siteName} is an independent studio in ${site.country} that makes games, apps and websites. Each product has its own privacy policy, and this website sets no cookies and runs no analytics or trackers.`,
     '',
     `- Website: ${base}/`,
+    ...(site.social ?? []).map((s) => `- ${s.label}: ${s.url}`),
     `- Support and data requests: ${site.supportEmail} (a person replies within ${site.responseTime})`,
     '',
   ];

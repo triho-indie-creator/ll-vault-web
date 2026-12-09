@@ -96,6 +96,7 @@ Every field is required. Text fields must be non-empty strings.
 | `deletionAckTime` | `"2 business days"` | How soon we confirm that a deletion or consent-withdrawal request was received. |
 | `deletionCompleteTime` | `"20 days"` | How soon a data deletion request is completed. |
 | `consentWithdrawalTime` | `"15 days"` | How soon a withdrawal of consent is completed. |
+| `social` | `[{ "label": "@LLVaultStudio on X", "url": "https://x.com/LLVaultStudio" }]` | Optional. The studio's own profiles elsewhere: each is a footer link (`rel="me"`), a schema.org `sameAs` on the home page and a line in `llms.txt`. `url` must be https. |
 | `privacyLastUpdated` | `"2026-12-08"` | The "Last updated" date of the site-wide `/privacy` page, written `YYYY-MM-DD` (must be a real date). Change it whenever that page's content changes. |
 
 ## `apps/<slug>.json`: one file per app

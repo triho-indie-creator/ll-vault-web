@@ -124,7 +124,8 @@ export function renderHome({ site, apps, products = [] }) {
   <meta itemprop="name" content="${site.siteName}">
   <meta itemprop="email" content="${site.supportEmail}">
   <meta itemprop="description" content="${site.siteName} is an independent studio in ${site.country} that makes games, apps and websites.">
-  <meta itemprop="foundingLocation" content="${site.country}">
+  <meta itemprop="foundingLocation" content="${site.country}">${(site.social ?? []).map((s) => html`
+  <meta itemprop="sameAs" content="${s.url}">`)}
   <div class="wrap hero-grid">
     <div class="hero-text">
       <p class="eyebrow"><i></i><i></i><i></i>Independent studio, ${site.country}</p>
