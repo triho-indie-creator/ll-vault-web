@@ -19,7 +19,7 @@ export function renderHome({ site, apps }) {
       </li>`)}
     </ul>`;
   const main = html`
-  <div class="head">
+  <div class="head hero">
     <h1>${site.siteName}</h1>
     <p class="tagline">Games. Apps. Web. Made by LLStudio.</p>
   </div>
