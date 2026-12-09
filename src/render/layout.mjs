@@ -47,7 +47,7 @@ ${description ? html`<meta name="description" content="${description}">\n` : ''}
 <a class="skip" href="#content">Skip to content</a>
 <header class="site">
   <div class="site-inner">
-    <a class="brand" href="/">${mascotHead()}${site.siteName}</a>${appNav(app, current)}
+    <a class="brand" href="/">${mascotHead()}${site.siteName}</a>${app ? appNav(app, current) : raw('\n    <p class="tagbar">Games · Apps · Web</p>')}
   </div>
 </header>
 <main id="content" class="${mainClass}">

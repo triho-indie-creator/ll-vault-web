@@ -81,6 +81,37 @@ ${ROBOT}
 }
 
 /**
+ * Rivet puzzled: head and shoulders, one hand scratching a tilted hard hat, with a '?'
+ * speech bubble. Decorative art for the 404 page; its only motion is the shared blink.
+ * @returns {import('../html.mjs').Raw}
+ */
+export function mascotPuzzled() {
+  return html`<svg viewBox="0 0 220 170" aria-hidden="true" focusable="false">
+<circle class="f-warm" cx="120" cy="96" r="70"/>
+<path class="f-white o3" d="M14 6 h40 a10 10 0 0 1 10 10 v24 a10 10 0 0 1 -10 10 h-6 l8 14 l-20 -14 h-22 a10 10 0 0 1 -10 -10 v-24 a10 10 0 0 1 10 -10z"/>
+<text class="t-label t-big" x="34" y="36" text-anchor="middle">?</text>
+<g transform="translate(30 4)">
+  <rect class="f-mint o" x="46" y="134" width="88" height="30" rx="12"/>
+  <rect class="f-steel o3" x="78" y="120" width="24" height="16" rx="4"/>
+  <rect class="f-white o" x="40" y="60" width="100" height="64" rx="28"/>
+  <g class="blink"><circle class="f-ink" cx="74" cy="92" r="7"/><circle class="f-ink" cx="106" cy="92" r="7"/></g>
+  <circle class="f-white" cx="76" cy="90" r="2"/><circle class="f-white" cx="108" cy="90" r="2"/>
+  <ellipse class="f-coral cheek" cx="57" cy="106" rx="7" ry="4"/>
+  <ellipse class="f-coral cheek" cx="123" cy="106" rx="7" ry="4"/>
+  <path class="ln3" d="M80 110 q5 -4 10 0 q5 4 10 0"/>
+  <g transform="rotate(-9 90 66)">
+    <path class="f-sun o" d="M46 70 C46 28 134 28 134 70 Z"/>
+    <rect class="f-sun o" x="34" y="64" width="112" height="12" rx="6"/>
+    <path class="ln3" d="M76 40 v26 M104 40 v26"/>
+  </g>
+  <path class="limb" d="M130 146 C156 136 160 98 146 62"/>
+  <path class="limb-in" d="M130 146 C156 136 160 98 146 62"/>
+  <circle class="f-white o" cx="144" cy="56" r="11"/>
+</g>
+</svg>`;
+}
+
+/**
  * Rivet's head in the hard hat: the small decorative brand mark in the header.
  * @returns {import('../html.mjs').Raw}
  */

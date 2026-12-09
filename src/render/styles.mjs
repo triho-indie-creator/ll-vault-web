@@ -100,7 +100,7 @@ h1 .mark-word{background:linear-gradient(transparent 62%,var(--sun) 62%,var(--su
   background:var(--sun);color:var(--text);font-size:.8125rem;font-variant-numeric:tabular-nums;font-weight:800}
 .toc a:hover{color:var(--accent)}
 .body section{scroll-margin-top:var(--s5);padding-top:var(--s6)}
-.body section+section{border-top:1px solid var(--divider);margin-top:var(--s6)}
+.body section+section{border-top:1px solid var(--divider);margin-top:var(--s6);scroll-margin-top:calc(var(--s5) - var(--s6))}
 h2{margin:0 0 var(--s3);font-size:1.5rem;line-height:1.25;font-weight:800;letter-spacing:-.02em}
 h3{margin:0 0 var(--s2);font-size:1.125rem;font-weight:800}
 p{margin:0 0 var(--s4)}
@@ -125,6 +125,11 @@ li{margin-bottom:var(--s2)}
 .btn{display:inline-flex;align-items:center;gap:var(--s2);min-height:52px;padding:0 var(--s5);border-radius:999px;
   background:var(--text);color:var(--bg);font-weight:800;text-decoration:none;border:2px solid var(--text)}
 .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* 404: puzzled Rivet above the heading; the way home is the ink pill */
+.lost-art{width:min(100%,11rem);margin:0 0 var(--s4)}
+.lost-art svg{display:block;width:100%;height:auto}
+.lost .cta{min-height:52px;background:var(--text);color:var(--bg);border:2px solid var(--text)}
+.lost .cta:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent);text-decoration:none}
 
 /* Home: hero, mascot stage, pause control, story stations, apps */
 .home{width:100%;flex:1 0 auto}
@@ -208,8 +213,8 @@ li{margin-bottom:var(--s2)}
   .story.alt .story-text{order:2}
 }
 @media (prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
-  a,.btn,.appnav a,.toc a,.pause-label,.pause-label .sw::after{transition:color .15s ease-out,background-color .15s ease-out,transform .25s cubic-bezier(.2,.8,.2,1)}
+  html:has(main.home){scroll-behavior:smooth}
+  a,.btn,.appnav a,.toc a{transition:color .15s ease-out,background-color .15s ease-out}
   @keyframes wave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-10deg)}}
   @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
   @keyframes glow{0%,100%{opacity:1}50%{opacity:.35}}
@@ -256,7 +261,7 @@ li{margin-bottom:var(--s2)}
   .site,.foot,.body section+section,.story,.story.alt{border-color:var(--print-text);background:none}
   a,.updated time,.chip,.deadlines strong,.lede,.story .line{color:var(--print-text)}
   .summary,.deadlines,.chip,.card{background:none;border-color:var(--print-text);box-shadow:none}
-  .cta,.btn{background:none;color:var(--print-text);padding:0;border:0}
+  .cta,.btn,.lost .cta{background:none;color:var(--print-text);padding:0;border:0}
   .muted,.updated,.eyebrow,.facts dt,.tagline,.station,.datatable th,.summary h2{color:var(--print-text)}
   .page{display:block;padding:0}
   .head,.body{max-width:none}
