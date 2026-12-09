@@ -255,6 +255,11 @@ li{margin-bottom:var(--s2)}
   a,.updated time,.chip,.deadlines strong,.lede,.story .line{color:var(--print-text)}
   .summary,.deadlines,.chip,.card{background:none;border-color:var(--print-text);box-shadow:none}
   .cta,.btn{background:none;color:var(--print-text);padding:0;border:0}
-  .muted,.updated,.eyebrow,.facts dt,.tagline,.station{color:var(--print-text)}
+  .muted,.updated,.eyebrow,.facts dt,.tagline,.station,.datatable th,.summary h2{color:var(--print-text)}
+  .page{display:block;padding:0}
+  .head,.body{max-width:none}
+  .summary{margin-bottom:var(--s5)}
+  h1 .mark-word{background:none}
+  .body a[href^="/"]::after{content:" (llvault.com" attr(href) ")"}
 }
 `.trim();
