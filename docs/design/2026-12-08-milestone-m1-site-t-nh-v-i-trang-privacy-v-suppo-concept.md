@@ -1,5 +1,7 @@
 # Concept: Milestone m1: Site tĩnh với trang privacy và support cố định cho Sticker Post
 
+> **Superseded (2026-12-09).** This Vault Night look is no longer current. The owner chose **Sunny Works** on the board of workflow wf_01m9b21xha1mx4ghb8t0eytqec: see `2026-12-09-redesign-sunny-works-concept.md` and its `.html`. The paused **Vault Night Foundry** direction is superseded as well and is not reused. Kept for history only: do not build to this look.
+
 **Direction A — Vault Night**, chosen by the owner (the recommendation), 2026-12-08, workflow wf_01m9a5b6bgxwbpehsqeh340r8h.
 
 Navy background, near-white text and gold accents follow the 'Digital Treasure Vault' concept and the plan's tokens. 'The short version' note and the Data Not Collected chip put the answer in the first screen. On desktop, a CSS-only sticky 'On this page' rail helps reviewers jump to sections. It favours brand consistency and quick scanning. It gives up some long-form reading comfort compared with dark text on paper; print switches to black on white.
@@ -219,7 +221,7 @@ li{margin-bottom:var(--s2)}
       <h2 id="h-responsible">Who is responsible</h2>
       <p>Sticker Post is made and sold on the App Store by:</p>
       <dl class="facts">
-        <dt>Seller</dt><dd>Tri Ho, an individual developer</dd>
+        <dt>Seller</dt><dd>Example Seller, an individual developer</dd>
         <dt>Country</dt><dd>Vietnam</dd>
         <dt>Contact</dt><dd><a href="mailto:support@llvault.com">support@llvault.com</a></dd>
         <dt>Reply time</dt><dd>Within 2 business days</dd>

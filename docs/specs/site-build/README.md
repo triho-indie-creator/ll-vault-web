@@ -3,71 +3,55 @@
 **Status:** in_progress
 
 ## Purpose
-LLVault Web (llvault.com) is the shared home of LLVault Studio apps. Its job is to give every app that has no website of its own a permanent Privacy Policy URL and Support URL for App Store Connect. This feature is the build that produces the site, and the contract that keeps published URLs alive.
+LLVault Web (llvault.com) is the shared home of LLVault Studio apps. It gives every app without its own website a permanent Privacy Policy URL and Support URL for App Store Connect. This feature is the build that produces the site and the contract that keeps published URLs alive.
 
 ## Users
-- The owner (indie developer, the seller) edits JSON data, runs the build, and deploys to Cloudflare Pages.
+- The owner (indie developer, the seller) edits JSON data, runs the build and deploys to Cloudflare Pages.
 - Apple reviewers and app users only see the output.
 
 ## Flow
-1. Add or edit `apps/<slug>.json` (and `site.json` for site-wide values).
+1. Add or edit `apps/<slug>.json` (and `site.json`).
 2. Run the build (Node, no libraries).
-3. The build validates all data and checks the URL contract, then writes `dist/` atomically. On any error it prints the file, field or URL at fault, exits non-zero, and leaves the previous `dist/` untouched.
-4. The owner deploys `dist/` to Cloudflare Pages (preview branch first, then production) and types `/<slug>/privacy` and `/<slug>/support` into App Store Connect.
+3. The build validates all data and checks the URL contract, then writes `dist/` atomically. On any error it prints the file, field or URL at fault, exits non-zero and leaves the previous `dist/` untouched.
+4. The owner deploys `dist/` to Cloudflare Pages and types `/<slug>/privacy` and `/<slug>/support` into App Store Connect.
 
 ## Data
-- `site.json`: site base URL (`https://llvault.com`); `seller` (the App Store seller name, the only place it is written); country (Vietnam); support email (`support@llvault.com`); response time (2 business days); deletion acknowledgement (2 business days), deletion completion (20 days), consent withdrawal (15 days); site privacy 'Last updated'.
-- `apps/<slug>.json`: slug (lowercase `[a-z0-9-]`, equal to the file name), name, listed, lastUpdated (YYYY-MM-DD), appPrivacyAnswer, dataCollected, third parties, retention and deletion text. See the app-legal-pages spec.
-- `published-urls.txt` (committed): one path per line, starting with `/`, without a trailing slash. Blank lines and `#` comments are ignored. The file only grows: a URL given to Apple can only change with the next app version.
+- `site.json`: base URL, `seller` (the only place the seller name is written, including docs), country, support email, response time, deletion and consent deadlines, site privacy 'Last updated'.
+- `apps/<slug>.json`: slug, name, listed, lastUpdated, appPrivacyAnswer, dataCollected, third parties, retention and deletion text.
+- `published-urls.txt`: one path per line; only grows.
 
 ## Output (`dist/`)
-`index.html`, `privacy/index.html`, `<slug>/privacy/index.html`, `<slug>/support/index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `_headers`. Each page except the home page and the 404 page is written as `<path>/index.html`, so it works with and without a trailing slash.
+`index.html`, `privacy/index.html`, `<slug>/privacy/index.html`, `<slug>/support/index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `_headers`. No image or font files: art is inline SVG.
 
 ## Rules
-- No runtime dependencies. The only devDependency is `@playwright/test`, used by browser tests and never imported by `scripts/` or `src/`. Build code imports only `node:` built-ins and relative paths.
-- No browser JavaScript, no inline event handlers, no third-party resources, no cookies, no analytics. English only; every page has `lang="en"`, a charset, a viewport and a title. All JSON text is HTML-escaped.
-- `_headers` has a single `/*` block: nosniff, HSTS with preload, X-Frame-Options DENY, Referrer-Policy no-referrer, a Permissions-Policy that disables camera, microphone and geolocation, and a strict CSP (`default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`). On Cloudflare Pages, a second block for the same path replaces the first, so there is only one.
-- No personal mailbox address anywhere in the repository.
-- `wrangler.toml`: name `llvault`, `pages_build_output_dir = "dist"`, no functions, R2 bindings or secrets.
+- No runtime dependencies; the only devDependency is `@playwright/test`.
+- No browser JavaScript, no inline event handlers, no third-party resources, no cookies, no analytics. English only.
+- `_headers` keeps its single `/*` block and strict CSP unchanged (`default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).
+- Visual changes never change the legal text: a committed snapshot guards the text of /privacy, /stickerpost/privacy and /stickerpost/support.
+- No personal mailbox address and no literal seller name anywhere outside site.json; mock-ups and fixtures use 'Example Seller'.
 
 ## Edge cases
-- Malformed JSON, a missing field, a bad slug, a bad date or a duplicate slug: the build fails and names the file and field.
-- A published URL is no longer generated: the build fails and names the URL, before writing anything.
-- A malformed line in `published-urls.txt`: the build fails and names the line number.
+- Malformed JSON, missing field, bad slug, bad date, duplicate slug: the build fails naming file and field.
+- A published URL no longer generated: the build fails naming the URL, before writing anything.
 
 ## Docs
-- `README.md`: how to build and test, every data field, `listed=false`, the published-URL rule, and a not-legal-advice note.
-- `docs/RELEASE.md`: owner-only steps (domain on Cloudflare with auto-renew, Pages project, custom domains, Email Routing, production deploy) separated from studio steps; URLs are typed by hand into App Store Connect.
+README.md (build, data fields, listed=false, published-URL rule, not legal advice) and docs/RELEASE.md (owner-only steps).
 
 ## Acceptance criteria
 <!-- Generated by LL Studio from the verified criteria; edit the spec above it. -->
 
-### Zero-dependency static build
-A Node build script with no runtime libraries reads site.json and apps/*.json and writes a static site to dist/ for Cloudflare Pages. The pages are English only and contain no browser JavaScript. On invalid data the build stops with a clear error and a non-zero exit code.
+### Fix the baseline seller-name failure first
+Before any redesign work, the three promoted docs that write the literal seller name are corrected so the existing AC5 seller tests pass without being edited, skipped or loosened.
 
-- ✅ Running the build with the committed site.json and apps/stickerpost.json exits 0 and writes dist/index.html, dist/privacy/index.html, dist/stickerpost/privacy/index.html, dist/stickerpost/support/index.html, dist/404.html, dist/sitemap.xml, dist/robots.txt and dist/_headers. — *passed*
-- ✅ package.json declares no dependencies; devDependencies contain only @playwright/test; every import in scripts/ and src/ uses a node: built-in or a relative path; nothing under scripts/ or src/ imports @playwright/test. — *passed*
-- ✅ No generated HTML file contains a <script> element or an inline event-handler attribute (on*=). No page loads a stylesheet, image, font or other resource from another origin: every src and every <link href> is same-origin or a data: URI. — *passed*
-- ✅ With invalid data, the build exits non-zero and prints a message naming the file and the field. Invalid data covers: malformed JSON; a missing required field; a slug that is not lowercase [a-z0-9-] or does not match the file name; a lastUpdated that is not a YYYY-MM-DD date; a duplicate slug. In each case the previous dist/ is left unchanged (no partial output). — *passed*
-- ✅ The seller name is defined only in site.json (field seller). Changing it in a fixture site.json changes the name on every generated page that names the responsible party, and no other committed source or data file contains the literal seller name. — *passed*
-- ✅ Every generated HTML page has <html lang="en">, a UTF-8 charset meta, a viewport meta and a non-empty <title>. User-supplied text from the JSON files is HTML-escaped (a fixture value containing <b> renders as text). — *passed*
-- ✅ dist/_headers contains a single /* block with X-Content-Type-Options: nosniff, Strict-Transport-Security with preload, X-Frame-Options: DENY, Referrer-Policy: no-referrer, a Permissions-Policy that disables camera, microphone and geolocation, and Content-Security-Policy default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'. — *passed*
-- ✅ The project's test suite (node --test) passes. — *passed*
-- ✅ No committed file contains a personal mailbox address; the only email address on the site is support@llvault.com. — *passed*
+- ✅ The tests 'seller (AC5): no committed source or data file other than site.json contains the seller name' (tests/app-pages.test.mjs) and the AC5 test in tests/acceptance.test.mjs pass. The two concept files use the fixture name 'Example Seller' on the Seller line, and the m1 requirements doc says 'The seller name (the value of seller in site.json; an individual in Vietnam)'. Neither test, nor its exclude list, is changed. — *passed*
+- ✅ npm test exits 0 on the working tree with 0 failing tests. — *passed*
 
-### Stable URL contract via published-urls.txt
-A committed published-urls.txt lists every URL already given to Apple. The build stops if any of them is no longer generated, and each URL is written as <path>/index.html so it works with and without a trailing slash.
+### Project rules, URLs and legal text unchanged
+The redesign changes presentation only: no browser JavaScript, the CSP and other headers stay as they are, every published URL is still generated, and the legal text of the privacy and support pages stays word for word.
 
-- ✅ published-urls.txt is committed and contains /stickerpost/privacy and /stickerpost/support. Blank lines and lines starting with # are ignored; any other line that does not start with / is rejected with a non-zero exit naming the line number. — *passed*
-- ✅ If a URL in published-urls.txt is not generated (for example, the app file is removed or its slug renamed in a fixture), the build exits non-zero, prints the missing URL, and leaves the previous dist/ unchanged. — *passed*
-- ✅ Every generated page URL other than the home page and the 404 page is written as dist/<path>/index.html. No dist/<path>.html file exists for /stickerpost/privacy or /stickerpost/support. — *passed*
-- ✅ Served from dist/ by a local static server in the browser test, every URL in published-urls.txt returns HTTP 200 (directly or after a redirect), both without and with a trailing '/'. — *passed*
-
-### Owner documentation for build, add-app and deploy
-The repository documents how to build, how to add an app with one JSON file, and the steps only the owner performs (domain, Cloudflare Pages project, Email Routing, production deploy), separated from the studio's steps as in the Genlar model.
-
-- ✅ README.md explains how to run the build and the tests, describes every field of site.json and apps/<slug>.json, explains listed=false, and explains that published-urls.txt must only grow. It also states that the pages are not legal advice. — *passed*
-- ✅ docs/RELEASE.md lists the owner-only steps (buy or move llvault.com to Cloudflare with auto-renew, create the Pages project, attach llvault.com and www, enable Email Routing and verify the destination mailbox, run the production deploy command) separately from the studio steps. It also covers typing the Privacy Policy URL and Support URL into App Store Connect by hand. — *passed*
-- ✅ A wrangler.toml with name "llvault" and pages_build_output_dir "dist" is committed; it declares no functions, R2 bindings or secrets. — *passed*
+- ✅ site/_headers and dist/_headers are byte-identical to the base commit; every generated HTML page has no <script>, no on*= attribute, no <link rel=stylesheet> and no external resource. — *passed*
+- ✅ The visible text inside <main> of /privacy/, /stickerpost/privacy/ and /stickerpost/support/ built from the committed data equals the text of the same pages built at the base commit (a committed snapshot of the base text, whitespace-normalised). — *passed*
+- ✅ npm run build exits 0 and prints 'Published URLs: k of k generated.' — *passed*
+- ✅ npx playwright test passes at 390px and desktop, including the existing published-URL, navigation and layout specs. — *passed*
 
 History: [history.md](history.md)

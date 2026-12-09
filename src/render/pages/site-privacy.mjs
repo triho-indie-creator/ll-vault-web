@@ -51,7 +51,7 @@ export function renderSitePrivacy({ site, apps }) {
     ? html`<p>No apps are listed yet. Apps that are not yet released still have their own policy at the address given to the App Store.</p>`
     : html`<p>Each app made by ${site.siteName} has its own privacy policy, which matches its App Store privacy label:</p>
       <ul>${listed.map((a) => html`
-        <li><a href="/${a.slug}/privacy/">${a.name} Privacy Policy</a></li>`)}
+        <li><a class="tap" href="/${a.slug}/privacy/">${a.name} Privacy Policy</a></li>`)}
       </ul>`}
     </section>
     <section id="your-rights" aria-labelledby="h-rights">

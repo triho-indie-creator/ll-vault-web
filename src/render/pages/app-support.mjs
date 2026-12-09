@@ -39,9 +39,9 @@ export function renderAppSupport({ site, app }) {
       <h2 id="h-request">Request deletion or withdraw consent</h2>
       <p>Email ${site.supportEmail} with the subject &ldquo;${app.name} data request&rdquo; and tell us whether you want your data deleted or your consent withdrawn. We will answer within these times:</p>
       ${deadlineList(site)}
-      <p><a href="${mailto(site.supportEmail, `${app.name} data request`)}">Email about your data</a></p>
+      <p><a class="tap" href="${mailto(site.supportEmail, `${app.name} data request`)}">Email about your data</a></p>
     </section>
-    <p><a href="/${app.slug}/privacy/">Read the ${app.name} privacy policy</a></p>
+    <p><a class="tap" href="/${app.slug}/privacy/">Read the ${app.name} privacy policy</a></p>
   </div>`;
   return layout({
     site, app, current: 'support', main, noindex: !app.listed,

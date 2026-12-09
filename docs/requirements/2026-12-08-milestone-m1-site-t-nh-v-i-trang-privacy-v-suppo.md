@@ -84,7 +84,7 @@ The product starts and is documented
 - **T7** Owner documentation: README and docs/RELEASE.md — criteria AC31, AC32, AC14, AC9; depends on T5; risk low
 
 ## Assumptions
-- The seller name 'Tri Ho' (an individual in Vietnam), support@llvault.com and the 2-business-day response time were supplied by the owner in the approved product brief v2 (MVP item static_build_script). They are not guesses by the studio.
+- The seller name (the value of seller in site.json; an individual in Vietnam), support@llvault.com and the 2-business-day response time were supplied by the owner in the approved product brief v2 (MVP item static_build_script). They are not guesses by the studio.
 - The Sticker Post declaration was supplied by the owner in the approved product brief v2 (MVP item app_privacy_page, sourced from StickerPost/docs/RELEASE.md and app.json): App Privacy 'Data Not Collected'; no data leaves the device; progress stored on the device; non-consumable IAP via StoreKit, with Apple processing payment. AC14 remains the owner's manual gate before submission.
 - Sticker Post has listed=true in m1, so it appears on the home page and in the sitemap; switching to listed=false is a one-field change with no code change.
 - Deadlines (ack 2 business days, deletion 20 days, consent withdrawal 15 days) come from the brief (Decree 356/2025) and live in site.json.
