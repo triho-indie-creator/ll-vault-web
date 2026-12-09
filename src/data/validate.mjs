@@ -188,6 +188,9 @@ export function validateProduct(product, file, baseName) {
   c.stringList(product, 'platforms', 1);
   c.stringList(product, 'highlights');
   if ('art' in product) c.string(product, 'art');
+  if ('order' in product && !(Number.isInteger(product.order) && product.order >= 1)) {
+    c.fail('order', `must be a whole number from 1 (1 is shown first), got ${JSON.stringify(product.order)}.`);
+  }
 
   if (c.array(product, 'links')) {
     if (product.links.length === 0) c.fail('links', 'needs at least 1 entry (label and https url).');

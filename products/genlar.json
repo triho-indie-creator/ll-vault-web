@@ -2,6 +2,7 @@
   "slug": "genlar",
   "name": "Genlar",
   "listed": true,
+  "order": 1,
   "kind": "Game",
   "tagline": "Cute creature breeding in a whole galaxy",
   "description": "Every star in the galaxy hatches a round little creature like no other. Make friends with them, breed them with real genetics and fill your notebook.",

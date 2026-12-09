@@ -74,6 +74,16 @@ function loadDir(root, dir, validate, errors) {
 }
 
 /**
+ * Home page order of products: `order` ascending (1 first); products without one come after,
+ * in file-name order. Pure; exported for tests.
+ * @param {{ order?: number, file: string }[]} products
+ */
+export function sortProducts(products) {
+  const key = (p) => (Number.isInteger(p.order) ? p.order : Infinity);
+  return [...products].sort((a, b) => key(a) - key(b) || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+}
+
+/**
  * @param {string} root project directory
  * @returns {{ site: object, apps: object[], products: object[], publishedUrls: { path: string, line: number }[], headers: string }}
  */
@@ -99,7 +109,7 @@ export function loadProject(root) {
   return {
     site: siteJson.value,
     apps: loaded.map(({ file, app }) => ({ ...app, file })),
-    products: products.map(({ file, app }) => ({ ...app, file })),
+    products: sortProducts(products.map(({ file, app }) => ({ ...app, file }))),
     publishedUrls: published.urls,
     headers,
     ogImage,

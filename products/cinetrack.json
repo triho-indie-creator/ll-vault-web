@@ -1,0 +1,17 @@
+{
+  "slug": "cinetrack",
+  "name": "CineTrack",
+  "listed": true,
+  "order": 2,
+  "kind": "App",
+  "tagline": "Every movie and TV show you watch, in one list",
+  "description": "Track what you watch, build watchlists and follow each new episode. Forgot a title? Describe the film in your own words and AI search finds it.",
+  "platforms": ["Web"],
+  "highlights": ["Free plan", "Installs on your phone", "English and Vietnamese"],
+  "art": "cinema",
+  "links": [
+    { "label": "Open CineTrack", "url": "https://cinetrack.tv/en" },
+    { "label": "cinetrack.tv", "url": "https://cinetrack.tv/" },
+    { "label": "Privacy policy", "url": "https://cinetrack.tv/en/privacy" }
+  ]
+}

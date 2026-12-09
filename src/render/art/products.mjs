@@ -59,9 +59,49 @@ ${buddy(352, 196, 0.56, 'f-sun', ANTENNA, '')}
 <circle class="f-coral" cx="232" cy="232" r="7"/><circle class="f-sky" cx="170" cy="240" r="6"/>
 <circle class="f-sun" cx="204" cy="214" r="5"/><circle class="f-mint" cx="150" cy="212" r="4"/>`;
 
+/** A film strip with sprocket holes and frames, tilted across the top of the drawing. */
+const FILM_STRIP = (() => {
+  const holes = Array.from({ length: 14 }, (_, i) => `<rect class="f-white" x="${8 + i * 22}" y="4" width="10" height="7" rx="2"/><rect class="f-white" x="${8 + i * 22}" y="37" width="10" height="7" rx="2"/>`).join('');
+  const frames = Array.from({ length: 6 }, (_, i) => `<rect class="f-sky" x="${10 + i * 52}" y="15" width="42" height="18" rx="3"/>`).join('');
+  return `<g transform="translate(44 52) rotate(-9)"><rect class="f-ink" x="0" y="0" width="320" height="48" rx="6"/>${frames}${holes}</g>`;
+})();
+
+// A movie night in the park: a clapperboard snapping open, popcorn, a film strip and Rivet waving.
+const CINEMA = `<circle class="f-skysoft" cx="200" cy="154" r="120"/>
+${FILM_STRIP}
+${sparkle(352, 52, 14)}
+${sparkle(48, 196, 10, ' d2')}
+${sparkle(300, 132, 9, ' d3')}
+<circle class="f-white" cx="70" cy="40" r="3"/><circle class="f-white" cx="380" cy="150" r="3"/>
+<circle class="f-white far" cx="30" cy="120" r="2.5"/><circle class="f-white far" cx="250" cy="20" r="2"/><circle class="f-white far" cx="120" cy="286" r="2"/>
+<ellipse class="f-ink shade" cx="206" cy="268" rx="96" ry="8"/>
+<g class="bob"><g transform="translate(206 190)">
+  <rect class="f-white o" x="-80" y="-36" width="160" height="96" rx="12"/>
+  <rect class="f-steel" x="-60" y="-16" width="72" height="8" rx="4"/>
+  <rect class="f-steel" x="-60" y="2" width="104" height="8" rx="4"/>
+  <rect class="f-steel" x="-60" y="20" width="56" height="8" rx="4"/>
+  <circle class="f-coral" cx="46" cy="34" r="9"/>
+  <rect class="f-ink" x="-80" y="-56" width="160" height="20" rx="4"/>
+  <path class="f-white" d="M-62 -56 h18 l-12 20 h-18z M-26 -56 h18 l-12 20 h-18z M10 -56 h18 l-12 20 h-18z M46 -56 h18 l-12 20 h-18z"/>
+  <g transform="rotate(-18 -76 -56)">
+    <rect class="f-ink" x="-80" y="-78" width="160" height="20" rx="4"/>
+    <path class="f-sun" d="M-62 -78 h18 l-12 20 h-18z M-26 -78 h18 l-12 20 h-18z M10 -78 h18 l-12 20 h-18z M46 -78 h18 l-12 20 h-18z"/>
+  </g>
+  <circle class="f-steel o3" cx="-74" cy="-57" r="6"/>
+</g></g>
+<g class="bob d2"><g transform="translate(332 222)">
+  <circle class="f-warm o3" cx="-16" cy="-38" r="12"/><circle class="f-warm o3" cx="14" cy="-40" r="13"/>
+  <circle class="f-warm o3" cx="0" cy="-50" r="12"/><circle class="f-sun o3" cx="-4" cy="-34" r="9"/>
+  <path class="f-white o3" d="M-28 -30 h56 l-8 62 h-40z"/>
+  <path class="f-coral" d="M-16 -30 h10 l-2 62 h-6z M6 -30 h10 l-4 62 h-6z"/>
+  <path class="ln3" d="M-28 -30 h56 l-8 62 h-40z"/>
+</g></g>
+${miniRivet(78, 270, { s: 0.82, arm: 'up', wave: true })}`;
+
 /** Product card drawings, chosen by the `art` field of products/<slug>.json. */
 export const PRODUCT_ART = Object.freeze({
   hatchling: () => deco('0 0 400 300', HATCHLING),
+  cinema: () => deco('0 0 400 300', CINEMA),
 });
 
 /** The plain icon of a card with no drawing of its own: a sun-yellow app tile. */

@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { build, BuildFailure } from '../src/build.mjs';
 import { validateProduct, isHttpsUrl } from '../src/data/validate.mjs';
+import { sortProducts } from '../src/data/load.mjs';
 import { PRODUCT_ART, VALUE_ICONS, appIcon, plainArt } from '../src/render/art/products.mjs';
 import { repoRoot, makeProject, siteFixture } from './helpers/fixture.mjs';
 
@@ -109,6 +110,38 @@ test('products: the committed Genlar card links to genlar.app and the App Store'
   const urls = genlar.links.map((l) => l.url);
   for (const u of ['https://genlar.app/', 'https://genlar.app/play/', 'https://genlar.app/privacy/']) assert.ok(urls.includes(u), u);
   assert.ok(urls.some((u) => u.startsWith('https://apps.apple.com/app/id')), 'App Store link');
+});
+
+test('products: order must be a whole number from 1', () => {
+  const check = (order) => fields(validateProduct(productFixture({ order }), 'products/moss-garden.json', 'moss-garden'));
+  for (const ok of [1, 2, 10]) assert.deepEqual(check(ok), [], String(ok));
+  for (const bad of [0, -1, 1.5, '1', null]) assert.deepEqual(check(bad), ['order'], String(bad));
+});
+
+test('products: cards follow order (1 first), then products without one in file-name order', () => {
+  const got = sortProducts([
+    { file: 'products/a.json' }, { file: 'products/z.json', order: 1 },
+    { file: 'products/m.json', order: 2 }, { file: 'products/b.json' },
+  ]).map((p) => p.file);
+  assert.deepEqual(got, ['products/z.json', 'products/m.json', 'products/a.json', 'products/b.json']);
+});
+
+test('products: the home page shows Genlar first, then CineTrack with its own drawing', () => {
+  const p = makeProject();
+  try {
+    for (const slug of ['genlar', 'cinetrack']) p.write(`products/${slug}.json`, JSON.parse(readFileSync(path.join(repoRoot, `products/${slug}.json`), 'utf8')));
+    build({ root: p.root, outDir: p.dist });
+    const home = mainOf(readFileSync(path.join(p.dist, 'index.html'), 'utf8'));
+    assert.ok(home.indexOf('Genlar') < home.indexOf('CineTrack'), 'Genlar before CineTrack');
+  } finally { p.cleanup(); }
+});
+
+test('products: the committed CineTrack card links to cinetrack.tv and its privacy policy', () => {
+  const ct = JSON.parse(readFileSync(path.join(repoRoot, 'products/cinetrack.json'), 'utf8'));
+  assert.deepEqual(validateProduct(ct, 'products/cinetrack.json', 'cinetrack'), []);
+  assert.ok(ct.art in PRODUCT_ART);
+  const urls = ct.links.map((l) => l.url);
+  for (const u of ['https://cinetrack.tv/en', 'https://cinetrack.tv/en/privacy']) assert.ok(urls.includes(u), u);
 });
 
 test('products: every drawing is decorative inline SVG painted only by classes that styles.mjs defines', () => {

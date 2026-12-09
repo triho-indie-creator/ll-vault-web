@@ -156,12 +156,13 @@ on its own site. The folder is optional.
 | `slug` | `genlar` | Lowercase letters, digits and `-`; must equal the file name. |
 | `name` | `Genlar` | Card heading. |
 | `listed` | `true` | `false` keeps the card off the home page. |
+| `order` | `1` | Optional. Home page position, 1 first; products without it follow in file-name order. |
 | `kind` | `Game` | Small label above the name, followed by the platforms. |
 | `tagline` | `Cute creature breeding in a whole galaxy` | One bold line under the name. |
 | `description` | (two sentences) | Short pitch. Do not use the words the home page bans (see `docs/specs/home-and-site-pages`). |
 | `platforms` | `["Web", "iPhone", "iPad"]` | At least one. |
 | `highlights` | `["Free to play", "No ads"]` | Small chips; may be empty. Only write what is true today. |
-| `art` | `hatchling` | Optional. Names a drawing in `src/render/art/products.mjs`; leave out for the plain icon. |
+| `art` | `hatchling` | Optional (`hatchling`, `cinema`). Names a drawing in `src/render/art/products.mjs`; leave out for the plain icon. |
 | `links[].label` | `Play in your browser` | Link text. The first link is the main (filled) button. |
 | `links[].url` | `https://genlar.app/play/` | Absolute `https://` URL. Links open in the same tab. |
 

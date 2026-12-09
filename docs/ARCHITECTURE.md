@@ -43,7 +43,7 @@ Direction is enforced by `tests/conventions.test.mjs` (`render-pure`, `no-consol
 |---|---|
 | `site.json` | site-wide values: `baseUrl`, `siteName`, `seller`, `country`, `supportEmail`, `responseTime`, deletion/consent deadlines, `privacyLastUpdated` |
 | `apps/<slug>.json` | one file per app: `slug` (= file name), `name`, `listed`, `lastUpdated`, `appPrivacyAnswer`, `dataCollected`, `thirdParties`, `retention`, `children` |
-| `products/<slug>.json` | optional; one file per product that lives on its own website (Genlar): `slug`, `name`, `listed`, `kind`, `tagline`, `description`, `platforms`, `highlights`, `art`, `links[]` (https only). Home page card only, no generated page |
+| `products/<slug>.json` | optional; one file per product that lives on its own website (Genlar): `slug`, `name`, `listed`, `order` (optional, 1 first), `kind`, `tagline`, `description`, `platforms`, `highlights`, `art`, `links[]` (https only). Home page card only, no generated page |
 | `published-urls.txt` | URLs already given to Apple; only grows; the build fails if one is no longer generated |
 | `site/_headers` | Cloudflare Pages security headers, copied verbatim to `dist/_headers` |
 | `src/data/` | file reading and validation |
