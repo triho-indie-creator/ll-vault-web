@@ -36,6 +36,13 @@ test('404 shows the decorative puzzled Rivet above the h1 and an ink pill home l
 test.describe('motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' });
 
+  test('the 404 page runs no animation', async ({ page }) => {
+    await page.goto('/no-such-page');
+    const running = await page.evaluate(() => [...document.querySelectorAll('main *')]
+      .filter((el) => getComputedStyle(el).animationName !== 'none').length);
+    expect(running).toBe(0);
+  });
+
   test('checking Pause animation moves the knob right and warms the label at once', async ({ page }) => {
     await page.goto('/');
     const knob = () => page.evaluate(() => {
@@ -54,12 +61,18 @@ test.describe('motion allowed', () => {
     expect((await knob()).transform).toBe(before.transform);
   });
 
-  test('a rail link lands its section heading about 24px below the top', async ({ page }) => {
-    await page.goto('/stickerpost/privacy/');
-    await page.locator('aside.toc').getByRole('link', { name: 'Withdraw consent or request deletion' }).click();
-    await expect(page).toHaveURL(/#your-choices$/);
-    const top = await page.locator('#h-choices').evaluate((el) => el.getBoundingClientRect().top);
-    expect(top).toBeGreaterThanOrEqual(16);
-    expect(top).toBeLessThanOrEqual(40);
-  });
+  // The first section is the case the review found landing about 56px down.
+  for (const [name, hash, heading] of [
+    ['Data collected', 'data-collected', 'h-data'],
+    ['Withdraw consent or request deletion', 'your-choices', 'h-choices'],
+  ]) {
+    test(`a rail link lands "${name}" about 24px below the top`, async ({ page }) => {
+      await page.goto('/stickerpost/privacy/');
+      await page.locator('aside.toc').getByRole('link', { name }).click();
+      await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
+      const top = await page.locator('#' + heading).evaluate((el) => el.getBoundingClientRect().top);
+      expect(top).toBeGreaterThanOrEqual(16);
+      expect(top).toBeLessThanOrEqual(32);
+    });
+  }
 });

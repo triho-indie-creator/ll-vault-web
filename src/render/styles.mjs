@@ -99,8 +99,8 @@ h1 .mark-word{background:linear-gradient(transparent 62%,var(--sun) 62%,var(--su
 .toc a::before{content:counter(t);display:inline-grid;place-items:center;min-width:1.75rem;height:1.75rem;border-radius:999px;
   background:var(--sun);color:var(--text);font-size:.8125rem;font-variant-numeric:tabular-nums;font-weight:800}
 .toc a:hover{color:var(--accent)}
-.body section{scroll-margin-top:var(--s5);padding-top:var(--s6)}
-.body section+section{border-top:1px solid var(--divider);margin-top:var(--s6);scroll-margin-top:calc(var(--s5) - var(--s6))}
+.body section{scroll-margin-top:var(--s5);margin-top:var(--s6)}
+.body section:not(:last-child){padding-bottom:var(--s4);border-bottom:1px solid var(--divider)}
 h2{margin:0 0 var(--s3);font-size:1.5rem;line-height:1.25;font-weight:800;letter-spacing:-.02em}
 h3{margin:0 0 var(--s2);font-size:1.125rem;font-weight:800}
 p{margin:0 0 var(--s4)}
@@ -204,7 +204,7 @@ li{margin-bottom:var(--s2)}
     column-gap:var(--s8);justify-content:center}
   .page.single{grid-template-columns:minmax(0,42rem);grid-template-areas:"head" "body"}
   .toc nav{position:sticky;top:var(--s5);border:0;padding:0}
-  .body section:first-child{padding-top:var(--s2)}
+  .body section:first-child{margin-top:var(--s2)}
   .hero-band{padding:var(--s9) 0 var(--s8)}
   .hero-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s7)}
   .stage{width:100%}
@@ -258,7 +258,7 @@ li{margin-bottom:var(--s2)}
 @media print{
   body{background:var(--print-bg);color:var(--print-text);font-size:11pt;display:block;min-height:0}
   .skip,.appnav,.toc,.foot ul,.mark,.motion-bar,.stage,.scene,.bubble,.brand svg,.card-top svg,svg{display:none}
-  .site,.foot,.body section+section,.story,.story.alt{border-color:var(--print-text);background:none}
+  .site,.foot,.body section,.story,.story.alt{border-color:var(--print-text);background:none}
   a,.updated time,.chip,.deadlines strong,.lede,.story .line{color:var(--print-text)}
   .summary,.deadlines,.chip,.card{background:none;border-color:var(--print-text);box-shadow:none}
   .cta,.btn,.lost .cta{background:none;color:var(--print-text);padding:0;border:0}

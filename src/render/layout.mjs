@@ -4,6 +4,10 @@ import { html, raw } from './html.mjs';
 import { STYLES } from './styles.mjs';
 import { mascotHead } from './art/mascot.mjs';
 
+/** Copy key header.tagbar: shown on the right of the header when there is no app nav. */
+const TAGBAR = html`
+    <p class="tagbar">Games · Apps · Web</p>`;
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 
@@ -47,7 +51,7 @@ ${description ? html`<meta name="description" content="${description}">\n` : ''}
 <a class="skip" href="#content">Skip to content</a>
 <header class="site">
   <div class="site-inner">
-    <a class="brand" href="/">${mascotHead()}${site.siteName}</a>${app ? appNav(app, current) : raw('\n    <p class="tagbar">Games · Apps · Web</p>')}
+    <a class="brand" href="/">${mascotHead()}${site.siteName}</a>${app ? appNav(app, current) : TAGBAR}
   </div>
 </header>
 <main id="content" class="${mainClass}">

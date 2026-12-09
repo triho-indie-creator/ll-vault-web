@@ -82,7 +82,7 @@ ${ROBOT}
 
 /**
  * Rivet puzzled: head and shoulders, one hand scratching a tilted hard hat, with a '?'
- * speech bubble. Decorative art for the 404 page; its only motion is the shared blink.
+ * speech bubble. Decorative, still art for the 404 page: it carries no motion class.
  * @returns {import('../html.mjs').Raw}
  */
 export function mascotPuzzled() {
@@ -94,7 +94,7 @@ export function mascotPuzzled() {
   <rect class="f-mint o" x="46" y="134" width="88" height="30" rx="12"/>
   <rect class="f-steel o3" x="78" y="120" width="24" height="16" rx="4"/>
   <rect class="f-white o" x="40" y="60" width="100" height="64" rx="28"/>
-  <g class="blink"><circle class="f-ink" cx="74" cy="92" r="7"/><circle class="f-ink" cx="106" cy="92" r="7"/></g>
+  <circle class="f-ink" cx="74" cy="92" r="7"/><circle class="f-ink" cx="106" cy="92" r="7"/>
   <circle class="f-white" cx="76" cy="90" r="2"/><circle class="f-white" cx="108" cy="90" r="2"/>
   <ellipse class="f-coral cheek" cx="57" cy="106" rx="7" ry="4"/>
   <ellipse class="f-coral cheek" cx="123" cy="106" rx="7" ry="4"/>

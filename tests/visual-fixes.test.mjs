@@ -43,20 +43,23 @@ test('header: pages without an app nav show the "Games · Apps · Web" tagbar on
   assert.match(declsFor(STYLES, '.tagbar'), /color:var\(--muted\)/);
 });
 
-test('404: a decorative puzzled Rivet with a "?" bubble sits above the h1; only the blink moves', () => {
+test('404: a decorative puzzled Rivet with a "?" bubble sits above the h1 and does not move', () => {
   const svg = String(mascotPuzzled());
   assert.match(svg, /^<svg viewBox="[^"]+" aria-hidden="true" focusable="false">/);
   assert.doesNotMatch(svg, /role="img"|<title/);
   assert.match(svg, /<text\b[^>]*>\?<\/text>/, 'the question-mark bubble');
   assert.match(svg, /class="f-sun o"/, 'the hard hat');
   assert.match(svg, /class="limb"/, 'the arm raised to the hat');
-  const motion = [...svg.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))
-    .filter((c) => ['wave', 'lamp', 'idle', 'bob', 'gear', 'puff', 'wheel', 'spin', 'drift'].includes(c));
-  assert.deepEqual(motion, [], 'no motion other than blink');
-  assert.match(svg, /class="blink"/);
+  const MOTION = ['wave', 'blink', 'lamp', 'bob', 'drift', 'jib', 'win', 'spin', 'wheel', 'gear', 'item', 'press',
+    'puff', 'scan', 'tick', 'fly', 'idle', 'd2', 'd3'];
+  const motion = [...svg.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => MOTION.includes(c));
+  assert.deepEqual(motion, [], 'legal pages and 404 have no animated element (STYLE_GUIDE, Motion)');
   assert.doesNotMatch(svg, /\s(?:fill|stroke|style)=/, 'colours come from paint classes');
 
   const page = read('404.html');
+  const main = /<main[\s\S]*?<\/main>/.exec(page)[0];
+  const used = [...main.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => MOTION.includes(c));
+  assert.deepEqual(used, [], '404 <main> carries no motion class');
   assert.match(page, /<main id="content" class="page single lost">\s*<div class="head">\s*<div class="lost-art"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/div>\s*<h1>Page not found<\/h1>/);
   assert.match(declsFor(STYLES, '.lost-art svg'), /width:100%/);
 });
@@ -77,10 +80,15 @@ test('pause switch: checked state shows at once (knob right, warm label) with no
   }
 });
 
-test('rail jumps: later sections land their heading --s5 below the top; smooth scroll only on home', () => {
-  assert.match(declsFor(STYLES, '.body section+section'), /scroll-margin-top:calc\(var\(--s5\) - var\(--s6\)\)/,
-    'the --s6 padding above the heading is taken out of the scroll margin');
-  assert.match(declsFor(STYLES, '.body section+section'), /margin-top:var\(--s6\)/);
+test('rail jumps: every section, the first included, lands its heading --s5 below the top; smooth scroll only on home', () => {
+  const section = declsFor(STYLES, '.body section');
+  assert.match(section, /scroll-margin-top:var\(--s5\)/);
+  assert.match(section, /margin-top:var\(--s6\)/, 'space above a section is margin, outside the scroll-margin box');
+  for (const sel of ['.body section', '.body section:first-child', '.body section:not(:last-child)', '.body section+section']) {
+    assert.doesNotMatch(declsFor(STYLES, sel), /padding-top|padding:/, `${sel}: no padding above the heading`);
+  }
+  assert.match(declsFor(STYLES, '.body section:not(:last-child)'), /border-bottom:1px solid var\(--divider\)/, 'dividers between sections');
+  assert.doesNotMatch(STYLES, /scroll-margin-top:calc/);
   assert.doesNotMatch(STYLES, /(?:^|[}\s])html\{scroll-behavior:smooth\}/, 'legal pages jump at once');
   assert.match(declsFor(STYLES, 'html:has(main.home)'), /scroll-behavior:smooth/);
 });

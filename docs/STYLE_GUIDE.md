@@ -58,7 +58,7 @@ System stack (`--font`): `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 - Keyframes change **only `transform` and `opacity`**. Loops last **at least 2 s** (today 2.2–18 s). Nothing flashes more than 3 times per second; glows fade over ≥ 2.4 s.
 - **Pause control**: a native `<input type="checkbox" id="motion-pause" class="pause-input">` with a visible `<label for>` "Pause animation", a direct child of `<main>` before the first animated scene, not in a `<form>`, no JavaScript. `main:has(#motion-pause:checked) *, #motion-pause:checked ~ .story *` sets `animation-play-state: paused`; the sibling rule keeps it working without `:has()`. The input is visually hidden but focusable; its focus ring is drawn on the label.
 - Animation classes (`.wave .blink .lamp .bob .drift .jib .win .spin .wheel .gear .item .press .puff .scan .tick .fly .idle`, delays `.d2 .d3`) go only on shapes inside an `<svg>` in `<main>` of the home page. Legal pages and 404 have no animated element; header and footer art stays still.
-- Colour transitions are 150ms; anchor scrolling is smooth only under `no-preference`.
+- Colour transitions are 150ms. Only the home page scrolls smoothly (`html:has(main.home)`), and only under `no-preference`. On legal pages a rail link jumps straight to its section: every `.body section` has `scroll-margin-top: var(--s5)` and no top padding, so the heading lands 24px below the top; dividers sit at the bottom of each section but the last.
 
 ## Mascot and SVG art
 
