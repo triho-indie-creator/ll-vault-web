@@ -55,7 +55,7 @@ test('home (AC20): no about, blog or news section', () => {
   try {
     const main = mainOf(b.read('index.html'));
     const headings = [...main.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => textOf(m[2]));
-    assert.deepEqual(headings, ['LLVault Studio', 'Apps', 'Puzzle Garden']);
+    assert.deepEqual(headings, ['LLVault Studio', 'The drawing office', 'The assembly line', 'Quality control', 'Shipping dock', 'Apps', 'Puzzle Garden']);
     assert.doesNotMatch(textOf(b.read('index.html')), /\b(about|blog|news)\b/i);
   } finally {
     b.cleanup();
