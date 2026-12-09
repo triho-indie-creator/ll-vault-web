@@ -258,7 +258,13 @@ html:has(main.home) .site{position:sticky;top:0;z-index:5;background:color-mix(i
   align-items:center;justify-content:space-between;font-size:.9375rem;color:var(--muted)}
 .foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--s4)}
 .foot li{margin:0}
-.foot a{display:inline-flex;align-items:center;min-height:44px}
+.foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-weight:800;font-size:.9375rem;
+  text-decoration:none;background:linear-gradient(var(--sun),var(--sun)) left calc(50% + .85em)/0 3px no-repeat}
+.foot a:hover,.foot a[aria-current]{background-size:100% 3px}
+.foot ul{align-items:center;gap:0 var(--s5)}
+.foot a[href^="mailto:"]{min-height:44px;padding:0 var(--s4);border:2px solid var(--text);border-radius:999px;background:var(--bg);
+  box-shadow:3px 3px 0 var(--text)}
+.foot a[href^="mailto:"]:hover{background:var(--surface-warm)}
 /* Links that stand alone on their line (not inside a sentence) get a 44px target. */
 .tap,.facts dd>a{display:inline-flex;align-items:center;min-height:44px}
 .foot p{margin:0;font-weight:700;color:var(--text)}
@@ -304,6 +310,7 @@ html:has(main.home) .site{position:sticky;top:0;z-index:5;background:color-mix(i
 @media (prefers-reduced-motion:no-preference){
   html:has(main.home){scroll-behavior:smooth}
   a,.btn,.appnav a,.toc a{transition:color .15s ease-out,background-color .15s ease-out}
+  .foot a{transition:background-size .2s ease-out,background-color .15s ease-out}
   .card,.feature,.value,.btn,.pill{transition:transform .15s ease-out,color .15s ease-out,background-color .15s ease-out}
   .card:hover,.feature:hover,.value:hover{transform:translate(-2px,-2px)}
   .btn:active,.pill:active{transform:translateY(1px)}
