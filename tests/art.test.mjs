@@ -140,11 +140,13 @@ before(() => {
 });
 after(() => rmSync(out, { recursive: true, force: true }));
 
-test('[AC10] dist/ holds no image or font file except the share picture og.png', () => {
+test('[AC10] dist/ holds no image or font file except og.png and favicon.svg', () => {
   // Owner decision 2026-12-09: one Open Graph picture (site/og.png, drawn by tools/og-image.mjs) for
   // link previews. Pages never load it; only link-preview crawlers do. Every other image stays inline SVG.
+  // Owner decision 2026-12-09: /favicon.svg, built from the logo code, because Google Search shows only
+  // a favicon it can fetch at a URL (the old data: URI left a blank globe in results).
   const files = readdirSync(dist, { recursive: true }).map(String);
-  const banned = files.filter((f) => /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|woff2?|ttf|otf|eot)$/i.test(f) && f !== 'og.png');
+  const banned = files.filter((f) => /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|woff2?|ttf|otf|eot)$/i.test(f) && f !== 'og.png' && f !== 'favicon.svg');
   assert.deepEqual(banned, []);
   const og = readFileSync(path.join(dist, 'og.png'));
   assert.equal(og.readUInt32BE(0), 0x89504e47, 'og.png is a PNG');
@@ -153,6 +155,18 @@ test('[AC10] dist/ holds no image or font file except the share picture og.png',
   assert.match(home, /<meta property="og:image" content="https:\/\/[^"]+\/og\.png">/);
   assert.match(home, /<meta name="twitter:card" content="summary_large_image">/);
   assert.doesNotMatch(home, /<img\b|src="[^"]*og\.png/, 'no page loads the picture');
+});
+
+test('[AC10] every page links /favicon.svg, the logo as a standalone SVG file', () => {
+  const icon = readFileSync(path.join(dist, 'favicon.svg'), 'utf8');
+  assert.match(icon, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 48 48">/);
+  assert.doesNotMatch(icon, /<script|\son[a-z]+=|href=|url\(/i, 'no script, handler or reference inside the icon');
+  const pages = readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
+  for (const f of pages) {
+    const page = readFileSync(path.join(dist, f), 'utf8');
+    const links = [...page.matchAll(/<link rel="icon"[^>]*>/g)].map((m) => m[0]);
+    assert.deepEqual(links, ['<link rel="icon" type="image/svg+xml" href="/favicon.svg">'], f);
+  }
 });
 
 test('[AC10] every built page draws its art as accessible inline SVG with no image or external reference', () => {

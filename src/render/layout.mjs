@@ -8,11 +8,14 @@ import { logoMark, logoShapes } from './art/logo.mjs';
 const TAGBAR = html`
     <p class="tagbar">Games · Apps · Web</p>`;
 
-// The tab icon: the logo as an SVG data URI (no file, allowed by img-src data:).
-// A data URI cannot read CSS custom properties, so the colours are the token values.
+// The tab icon: the logo as a small SVG file, /favicon.svg, written by the build. Google Search
+// only shows a favicon it can fetch at a URL (a data: URI is never used in results), so pages
+// link the file. The file cannot read CSS custom properties, so the colours are the token values.
 const fill = (name) => `fill="${token(name)}"`;
-const FAVICON = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${
-  logoShapes({ ink: fill('--text'), white: fill('--bg'), sun: fill('--sun') })}</svg>`)}`;
+/** The /favicon.svg file: the "Sunrise LL" logo on a 48 × 48 grid. */
+export const faviconSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${
+  logoShapes({ ink: fill('--text'), white: fill('--bg'), sun: fill('--sun') })}</svg>\n`;
+export const FAVICON_PATH = '/favicon.svg';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
@@ -64,7 +67,7 @@ ${description ? html`<meta property="og:description" content="${description}">\n
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${site.baseUrl}${site.ogImage}">
 <meta name="twitter:image:alt" content="${site.siteName}: Rivet the robot in front of a small industrial park">` : raw('<meta name="twitter:card" content="summary">')}
-<link rel="icon" type="image/svg+xml" href="${FAVICON}">
+<link rel="icon" type="image/svg+xml" href="${FAVICON_PATH}">
 <style>${raw(STYLES)}</style>
 </head>
 <body>

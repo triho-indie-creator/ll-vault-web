@@ -16,6 +16,7 @@ import { renderSitemap } from './render/sitemap.mjs';
 import { renderRobots } from './render/robots.mjs';
 import { renderLlms } from './render/llms.mjs';
 import { PRODUCT_ART } from './render/art/products.mjs';
+import { faviconSvg } from './render/layout.mjs';
 
 export { BuildError, BuildFailure };
 
@@ -60,6 +61,7 @@ export function planSite({ site: data, apps, products = [], headers, ogImage }) 
   files.set('robots.txt', renderRobots({ baseUrl: site.baseUrl }));
   files.set('llms.txt', renderLlms({ site, apps, products }));
   files.set('_headers', headers);
+  files.set('favicon.svg', faviconSvg());
   if (ogImage) files.set('og.png', ogImage);
 
   const notes = apps.filter((a) => !a.listed).map((a) => `Note: ${a.file} has listed=false: pages generated with noindex, left out of the home page and sitemap.`);
