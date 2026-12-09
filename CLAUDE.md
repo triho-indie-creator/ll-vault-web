@@ -18,7 +18,7 @@ Pages are English only and ship no JavaScript. First app: Sticker Post (`apps/st
 - Talk to the owner in **Vietnamese** (questions, summaries, reports). Product text, code, identifiers and commit messages stay in English.
 - Quality is **measured**: a claim is backed by a command that ran green or a test, never by "should work".
 - For any open decision: research first, then propose 2–3 options **with a recommendation**.
-- Visual direction is chosen by the owner on boards (current look: "Vault Night" — navy, near-white, gold). A change of look is a new board, not a code tweak.
+- Visual direction is chosen by the owner on boards (current look: "Sunny Works" — white page, ink text, sun/coral/mint/sky accents, 900-weight system headings, Rivet the hard-hat robot in an animated inline-SVG industrial park; concept in `docs/design/2026-12-09-redesign-sunny-works-concept.md`, Vault Night is superseded). A change of look is a new board, not a code tweak.
 
 ## At the start of a session
 
@@ -40,7 +40,7 @@ node scripts/status.mjs       # session status, always exit 0
 1. **No runtime libraries.** `package.json` has no `dependencies`; `devDependencies` is only `@playwright/test`. Code in `src/` and `scripts/` imports only `node:` built-ins or relative paths. A new library is planned in the design and approved by the owner first.
 2. **Layers point one way:** `src/data` (file I/O, validation) → `src/build.mjs` ← `src/render` (pure strings). `src/render` never imports `node:fs` or `src/data`; `src/` never calls `console`. See `docs/ARCHITECTURE.md`.
 3. **One email address:** the only address on the site and in the repository is `support@llvault.com`, read from `site.json`. The seller name exists only in `site.json` (`seller`); never write it in code, docs or tests (tests read it from `site.json` or use a fixture name).
-4. **Pages are static and self-contained:** no `<script>`, no `on*=` handlers, no external resource, no `<link rel=stylesheet>`. Colours live only in `src/render/styles.mjs`. Every JSON value is HTML-escaped by the `html` template. See `docs/STYLE_GUIDE.md`.
+4. **Pages are static and self-contained:** no `<script>`, no `on*=` handlers, no external resource, no `<link rel=stylesheet>`. Colours live only in `src/render/styles.mjs`; art is inline SVG coloured by its classes. Motion is CSS only, inside `prefers-reduced-motion: no-preference`, transform/opacity only, and pausable by the no-JS `#motion-pause` checkbox. Every JSON value is HTML-escaped by the `html` template. See `docs/STYLE_GUIDE.md`.
 5. **URLs given to Apple never break.** `published-urls.txt` only grows; the build fails if a listed path is no longer generated. Pages other than `/` and 404 are written as `<path>/index.html`.
 6. **Bad data stops the build and leaves `dist/` untouched.** Every error names the file and the field; output is written to a temp dir and swapped in only after every check passed.
 7. **Privacy pages tell the truth of the declaration.** `/<slug>/privacy` is generated from the app's App Privacy answer; the build rejects an answer that contradicts `dataCollected`. No change-history list; the only date is "Last updated". Pages are not legal advice.

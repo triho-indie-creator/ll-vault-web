@@ -43,7 +43,8 @@ Format: ❌ wrong → ✅ right — why. Mechanical ones are enforced by `tests/
 
 ## Performance
 
-- ❌ Web fonts, images or icon sets → ✅ system font stack and CSS-drawn marks — one response renders the page.
+- ❌ Web fonts, images or icon sets → ✅ system font stack and inline SVG art coloured by classes from `styles.mjs` — one response renders the page.
+- ❌ A `@keyframes` or `animation` outside `@media (prefers-reduced-motion: no-preference)`, or animating colour, size or position properties → ✅ transform/opacity only, ≥ 2 s loops, pausable by `#motion-pause` — motion must be optional and cheap.
 
 ## Known debt (ratchets)
 
