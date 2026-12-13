@@ -84,10 +84,14 @@ test('products: a listed product is a home card with escaped text and outside ht
     const card = main.slice(main.indexOf('<li class="feature"'), main.indexOf('class="cards"'));
     assert.match(card, /<p class="kind">Game · Web, iPhone<\/p>\s*<h3>Moss Garden<\/h3>/);
     assert.match(card, /Grow &lt;b&gt;moss&lt;\/b&gt; &amp; more/);
-    assert.match(card, /<a class="pill solid" href="https:\/\/moss\.example\.com\/play\/" rel="noopener">Play in your browser<span class="sr-only"> for Moss Garden<\/span>/);
-    assert.match(card, /<a class="pill" href="https:\/\/moss\.example\.com\/privacy\/" rel="noopener">Privacy policy<span class="sr-only"> for Moss Garden<\/span>/);
+    assert.match(card, /<a class="pill solid" href="https:\/\/moss\.example\.com\/play\/" target="_blank" rel="noopener">Play in your browser<span class="sr-only"> for Moss Garden \(opens in a new tab\)<\/span>/);
+    assert.match(card, /<a class="pill" href="https:\/\/moss\.example\.com\/privacy\/" target="_blank" rel="noopener">Privacy policy<span class="sr-only"> for Moss Garden \(opens in a new tab\)<\/span>/);
     assert.match(card, /<svg viewBox="0 0 400 300" aria-hidden="true" focusable="false">/, 'plain drawing when art is not set');
-    assert.doesNotMatch(card, /target=/, 'outside links open in the same tab');
+    for (const [a] of main.matchAll(/<a [^>]*>/g)) {
+      const outside = /href="https?:/.test(a);
+      assert.equal(/target="_blank"/.test(a), outside, `only outside links open in a new tab: ${a}`);
+      if (outside) assert.match(a, /rel="[^"]*noopener/, a);
+    }
     assert.ok(main.indexOf('class="features"') < main.indexOf('class="cards"'), 'products first, then the apps');
     assert.ok(!existsSync(path.join(p.dist, 'moss-garden')), 'no page is generated for a product');
     assert.doesNotMatch(readFileSync(path.join(p.dist, 'sitemap.xml'), 'utf8'), /moss/);
@@ -230,7 +234,7 @@ test('site.social: each profile is a footer link, a sameAs on the home page and 
     build({ root: ok.root, outDir: ok.dist });
     for (const f of ['index.html', 'privacy/index.html', '404.html']) {
       const foot = /<footer class="foot">[\s\S]*<\/footer>/.exec(readFileSync(path.join(ok.dist, f), 'utf8'))[0];
-      assert.match(foot, /<a href="https:\/\/x\.com\/Moss" rel="me noopener">@Moss on X <span aria-hidden="true">↗<\/span><\/a>/, f);
+      assert.match(foot, /<a href="https:\/\/x\.com\/Moss" target="_blank" rel="me noopener">@Moss on X<span class="sr-only"> \(opens in a new tab\)<\/span> <span aria-hidden="true">↗<\/span><\/a>/, f);
     }
     assert.match(readFileSync(path.join(ok.dist, 'index.html'), 'utf8'), /<meta itemprop="sameAs" content="https:\/\/x\.com\/Moss">/);
     assert.match(readFileSync(path.join(ok.dist, 'llms.txt'), 'utf8'), /^- @Moss on X: https:\/\/x\.com\/Moss$/m);

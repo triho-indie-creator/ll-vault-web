@@ -37,7 +37,7 @@ const productCard = (p) => html`
             <p class="desc">${p.description}</p>
             ${tags(p.highlights)}
             <ul class="links">${p.links.map((l, i) => html`
-              <li><a class="pill${i === 0 ? ' solid' : ''}" href="${l.url}" rel="noopener">${l.label}<span class="sr-only"> for ${p.name}</span> <span aria-hidden="true">↗</span></a></li>`)}
+              <li><a class="pill${i === 0 ? ' solid' : ''}" href="${l.url}" target="_blank" rel="noopener">${l.label}<span class="sr-only"> for ${p.name} (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></li>`)}
             </ul>
           </div>
         </li>`;

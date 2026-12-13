@@ -84,7 +84,7 @@ System stack (`--font`): `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 - **Skyline** (`.skyline`): the whole park in one decorative strip above the footer (`src/render/art/skyline.mjs`), cropped to its middle on phones.
 - **Header on home**: sticky, translucent white with a blur; other pages keep the plain header so rail jumps land where they should.
 - **Story band** (`section.story`, `.alt` on surface): a huge outlined station number behind the text (CSS counter), station badge (sun number pill), h2, one line, three small `.tags` chips, scene figure; text/scene alternate sides from 64rem.
-- **Product card** (`li.feature`, from `products/`): `--r3` frame with the 6px ink shadow; ink art panel with a decorative drawing (`PRODUCT_ART`), then kind · platforms, h3, bold pitch, muted description, warm highlight chips and `.pill` links (first one `.solid` ink, the rest accent outline, each with "↗" and the hidden " for <Product>" suffix). Outside links are plain `https://` links in the same tab.
+- **Product card** (`li.feature`, from `products/`): `--r3` frame with the 6px ink shadow; ink art panel with a decorative drawing (`PRODUCT_ART`), then kind · platforms, h3, bold pitch, muted description, warm highlight chips and `.pill` links (first one `.solid` ink, the rest accent outline, each with "↗" and the hidden " for <Product>" suffix). Outside links open in a new tab (owner decision 2026-12-13): `target="_blank" rel="noopener"` and a visually hidden "(opens in a new tab)". Links inside the site, `#` jumps and `mailto:` stay in the same tab.
 - **Promises** (`section.values` on surface): three white tiles with a 48px decorative icon, h3 and one true sentence each.
 - **Contact card**: sun-yellow `--r3` card with the ink shadow, h2, reply time from `site.json`, ink pill with the full email address; Rivet's head on a white disc from 64rem.
 - **Apps cards**: 4px ink shadow, 2px ink border, h3 app name, chip "App Store privacy label: …", accent-bordered pill links with the visually hidden " for <App>" suffix.
@@ -93,7 +93,7 @@ System stack (`--font`): `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 - **Deadline list**: bordered list, label left, bold tabular value right. **CTA**: accent pill, white text, 44px, full email address visible.
 - **Facts** (`<dl>`): one column on phones, 11rem label column from 40rem. **Data table**: `<caption>`, `<th scope="col">`, Yes/No as words.
 - **Tab icon**: the "Sunrise LL" logo as `/favicon.svg`, written by the build from `faviconSvg()` in `layout.mjs` with the token values (`token()` in `styles.mjs`). A file, not a `data:` URI, because Google Search shows only a favicon it can fetch at a URL. Every page also carries Open Graph title/description/url meta.
-- **Footer** (on `--surface`): "LLVault Studio · Games. Apps. Web.", a muted line with the country and "No cookies, no trackers.", All apps, Site privacy, one link per `site.social` profile (label and ↗, `rel="me"`), support email.
+- **Footer** (on `--surface`): "LLVault Studio · Games. Apps. Web.", a muted line with the country and "No cookies, no trackers.", All apps, Site privacy, one link per `site.social` profile (label and ↗, `rel="me"`, new tab), support email.
 - Layout: page max 72rem, legal reading column max 42rem; rem units, no fixed widths.
 
 ## Accessibility floors

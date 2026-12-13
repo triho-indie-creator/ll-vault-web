@@ -89,7 +89,7 @@ ${main}
     <ul>
       <li><a href="/"${aria('home')}>All apps</a></li>
       <li><a href="/privacy/"${aria('privacy')}>Site privacy</a></li>
-${(site.social ?? []).map((s) => html`      <li><a href="${s.url}" rel="me noopener">${s.label} <span aria-hidden="true">↗</span></a></li>
+${(site.social ?? []).map((s) => html`      <li><a href="${s.url}" target="_blank" rel="me noopener">${s.label}<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></li>
 `)}      <li><a href="mailto:${site.supportEmail}">${site.supportEmail}</a></li>
     </ul>
   </div>

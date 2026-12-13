@@ -172,6 +172,18 @@ test.describe('home page tour', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
   });
 
+  test('an outside link opens a new tab and leaves the home page open', async ({ page, context }) => {
+    await context.route('https://genlar.app/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Genlar</h1>' }));
+    await page.goto('/');
+    const home = page.url();
+    const [tab] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByRole('link', { name: 'Play in your browser for Genlar' }).click(),
+    ]);
+    await expect(tab).toHaveURL('https://genlar.app/play/');
+    expect(page.url()).toBe(home);
+  });
+
   test('the contact card emails the support address and the hero button jumps to it', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Contact us' }).click();

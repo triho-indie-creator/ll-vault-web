@@ -164,7 +164,7 @@ on its own site. The folder is optional.
 | `highlights` | `["Free to play", "No ads"]` | Small chips; may be empty. Only write what is true today. |
 | `art` | `hatchling` | Optional (`hatchling`, `cinema`). Names a drawing in `src/render/art/products.mjs`; leave out for the plain icon. |
 | `links[].label` | `Play in your browser` | Link text. The first link is the main (filled) button. |
-| `links[].url` | `https://genlar.app/play/` | Absolute `https://` URL. Links open in the same tab. |
+| `links[].url` | `https://genlar.app/play/` | Absolute `https://` URL. Links open in a new tab. |
 
 A bad value stops the build with `products/<slug>.json: <field>: …`, like any other data file.
 
