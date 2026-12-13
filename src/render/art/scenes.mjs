@@ -385,7 +385,7 @@ export const SCENES = Object.freeze([
     'A scanner arch sweeps a phone, a tablet and a laptop on a test bench while a small drone hovers, green check marks light up and the studio robot ticks a clipboard',
     ['Real devices', 'Accessibility', 'Speed'], QUALITY_CONTROL),
   scene('shipping-dock', 'Station four', 'Shipping dock',
-    'Finished work ships to the App Store and the web, ready for the people who play and use it.',
+    'Finished work ships to the App Store, Google Play and the web, ready for the people who play and use it.',
     'Delivery drones carry boxes marked web, app and game away from a warehouse dock where a small truck waits and the studio robot waves goodbye',
-    ['App Store', 'Web', 'Updates'], SHIPPING_DOCK),
+    ['App Store', 'Google Play', 'Web', 'Updates'], SHIPPING_DOCK),
 ].map(Object.freeze));
