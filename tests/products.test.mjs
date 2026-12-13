@@ -103,13 +103,15 @@ test('products: listed=false keeps a product off the home page', () => {
   } finally { p.cleanup(); }
 });
 
-test('products: the committed Genlar card links to genlar.app and the App Store', () => {
+test('products: the committed Genlar card links to genlar.app, the App Store and Google Play', () => {
   const genlar = JSON.parse(readFileSync(path.join(repoRoot, 'products/genlar.json'), 'utf8'));
   assert.deepEqual(validateProduct(genlar, 'products/genlar.json', 'genlar'), []);
   assert.ok(genlar.art in PRODUCT_ART);
   const urls = genlar.links.map((l) => l.url);
   for (const u of ['https://genlar.app/', 'https://genlar.app/play/', 'https://genlar.app/privacy/']) assert.ok(urls.includes(u), u);
   assert.ok(urls.some((u) => u.startsWith('https://apps.apple.com/app/id')), 'App Store link');
+  assert.ok(urls.includes('https://play.google.com/store/apps/details?id=com.hodoantri.genlar'), 'Google Play link');
+  assert.ok(genlar.platforms.includes('Android'), 'Android platform');
 });
 
 test('products: order must be a whole number from 1', () => {

@@ -158,7 +158,7 @@ test.describe('home page tour', () => {
     await expect(apps.getByRole('link', { name: 'Support for Sticker Post' })).toHaveCount(stickerPost.listed ? 1 : 0);
   });
 
-  test('the Genlar card shows its drawing and links out to genlar.app and the App Store', async ({ page }) => {
+  test('the Genlar card shows its drawing and links out to genlar.app, the App Store and Google Play', async ({ page }) => {
     await page.goto('/');
     const card = page.locator('#apps li.feature').filter({ has: page.getByRole('heading', { level: 3, name: 'Genlar' }) });
     await card.scrollIntoViewIfNeeded();
@@ -166,6 +166,7 @@ test.describe('home page tour', () => {
     await expect(card.locator('.feature-art svg')).toBeVisible();
     await expect(card.getByRole('link', { name: 'Play in your browser for Genlar' })).toHaveAttribute('href', 'https://genlar.app/play/');
     await expect(card.getByRole('link', { name: 'App Store for Genlar' })).toHaveAttribute('href', /^https:\/\/apps\.apple\.com\/app\/id\d+$/);
+    await expect(card.getByRole('link', { name: 'Google Play for Genlar' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.hodoantri.genlar');
     await expect(card.getByRole('link', { name: 'Privacy policy for Genlar' })).toHaveAttribute('href', 'https://genlar.app/privacy/');
     const box = await card.boundingBox();
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
