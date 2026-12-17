@@ -8,19 +8,30 @@ import { mailto, deadlineList } from '../parts.mjs';
 const NOT_COLLECTED = 'Data Not Collected';
 const yesNo = (b) => (b ? 'Yes' : 'No');
 
-const SECTIONS = [
-  ['data-collected', 'Data collected'],
-  ['third-parties', 'Third parties'],
-  ['retention', 'Retention and deletion'],
-  ['your-choices', 'Withdraw consent or request deletion'],
-  ['children', 'Children'],
-  ['responsible-party', 'Who is responsible'],
-  ['changes', 'Changes to this policy'],
-];
+/** The seven section ids and headings in page order (AC5). */
+function sections(app) {
+  return [
+    ['data-collected', 'Data collected'],
+    ['third-parties', 'Third parties'],
+    ['retention', app.appPrivacyAnswer === NOT_COLLECTED ? 'What stays on your device' : 'Retention and deletion'],
+    ['your-choices', 'Withdraw consent or request deletion'],
+    ['children', 'Children'],
+    ['responsible-party', 'Who is responsible'],
+    ['changes', 'Changes to this policy'],
+  ];
+}
+
+/** The app's own words on its in-app purchase, shown with the third parties. */
+const purchase = (app) => (app.purchase ? html`
+      <h3>In-app purchase</h3>
+      <p>${app.purchase}</p>` : '');
+
+const notes = (app) => (app.dataNotes?.length ? html`
+      <ul>${app.dataNotes.map((n) => html`<li>${n}</li>`)}</ul>` : '');
 
 function dataSection(app) {
   if (app.appPrivacyAnswer === NOT_COLLECTED) {
-    return html`<p>${app.name} does not collect any data. The app has no account, no sign-in, no analytics, no advertising and no crash reporting that identifies you.</p>
+    return html`<p>${app.name} does not collect any data. The app has no account, no sign-in, no analytics, no advertising and no crash reporting that identifies you.</p>${notes(app)}
       <p>When Apple says an app &ldquo;collects&rdquo; data, it means the data leaves your device and is kept by the developer or a partner. ${app.name} sends nothing off your device, which is why its App Store privacy label reads <strong>Data Not Collected</strong>.</p>`;
   }
   return html`<table class="datatable">
@@ -29,7 +40,7 @@ function dataSection(app) {
       <tbody>${app.dataCollected.map((d) => html`
         <tr><td>${d.category}</td><td>${d.purpose}</td><td>${yesNo(d.linkedToIdentity)}</td><td>${yesNo(d.usedForTracking)}</td></tr>`)}
       </tbody>
-    </table>`;
+    </table>${notes(app)}`;
 }
 
 function thirdPartiesSection(app) {
@@ -46,6 +57,8 @@ function thirdPartiesSection(app) {
 /** @returns {string} */
 export function renderAppPrivacy({ site, app }) {
   const notCollected = app.appPrivacyAnswer === NOT_COLLECTED;
+  const list = sections(app);
+  const title = Object.fromEntries(list);
   const main = html`
   <div class="head-art">${guardRivet()}</div>
   <div class="head">
@@ -63,7 +76,7 @@ export function renderAppPrivacy({ site, app }) {
   <aside class="toc">
     <nav aria-labelledby="toc-title">
       <h2 id="toc-title">On this page</h2>
-      <ol>${SECTIONS.map(([id, label]) => html`
+      <ol>${list.map(([id, label]) => html`
         <li><a href="#${id}">${label}</a></li>`)}
       </ol>
     </nav>
@@ -75,10 +88,10 @@ export function renderAppPrivacy({ site, app }) {
     </section>
     <section id="third-parties" aria-labelledby="h-third">
       <h2 id="h-third">Third parties</h2>
-      ${thirdPartiesSection(app)}
+      ${thirdPartiesSection(app)}${purchase(app)}
     </section>
     <section id="retention" aria-labelledby="h-retention">
-      <h2 id="h-retention">Retention and deletion</h2>
+      <h2 id="h-retention">${title.retention}</h2>
       <p>${app.retention}</p>
     </section>
     <section id="your-choices" aria-labelledby="h-choices">

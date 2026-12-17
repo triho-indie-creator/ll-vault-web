@@ -101,7 +101,7 @@ Every field is required. Text fields must be non-empty strings.
 
 ## `apps/<slug>.json`: one file per app
 
-Each app is exactly one JSON file in `apps/`. Every field is required.
+Each app is exactly one JSON file in `apps/`. Every field is required, except the four optional copy fields at the end of the table.
 
 | Field | Example | Meaning |
 |---|---|---|
@@ -119,11 +119,18 @@ Each app is exactly one JSON file in `apps/`. Every field is required.
 | `thirdParties[].name` | `"Apple StoreKit"` | The service's name. |
 | `thirdParties[].purpose` | `"Handles the one-time, non-consumable in-app purchase. …"` | What it does in the app and who processes what, in one or two plain sentences. |
 | `retention` | `"Your progress is stored on your device only. …"` | Where the app's data is kept, for how long, and how it is deleted. |
-| `children` | `"Sticker Post does not collect data from anyone, including children under 13. …"` | What the app does about children's data. |
+| `children` | `"Sticker Post is made for all ages, including children. …"` | What the app does about children's data. |
+| `dataNotes` | `["No servers: …", "No permissions: …"]` | Optional. Extra facts listed under "Data collected" on the privacy page. |
+| `purchase` | `"Chapter 1 is free. …"` | Optional. The in-app purchase in plain words, shown under "Third parties" as "In-app purchase". |
+| `about` | `"Sticker Post is a calm puzzle game …"` | Optional. One paragraph about the app, at the top of its support page. |
+| `faq` | `[{ "question": "…", "answer": "…" }]` | Optional. Common questions on the support page, before the contact details. Answers name no email address: the contact section gives it. |
+| `faq[].question` | `"How do I restore my purchase?"` | The question, as a reader would ask it. |
+| `faq[].answer` | `"Open the offer page …"` | The answer, in one to three plain sentences. |
+| `faq[].link` | `{ "label": "reportaproblem.apple.com", "url": "https://reportaproblem.apple.com/" }` | Optional. An outside https link shown after the answer, opened in a new tab. |
 
 ### Add an app
 
-1. Create `apps/<slug>.json` with all the fields above. Copy the answers from App Store Connect → App Privacy;
+1. Create `apps/<slug>.json` with all the required fields above. Copy the answers from App Store Connect → App Privacy;
    do not guess them.
 2. Run `npm run build` and fix any `apps/<slug>.json: <field>: …` error it prints.
 3. Run `npm run dev` and open `/<slug>/privacy/` and `/<slug>/support/`.
