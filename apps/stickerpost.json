@@ -2,15 +2,45 @@
   "slug": "stickerpost",
   "name": "Sticker Post",
   "listed": false,
-  "lastUpdated": "2026-12-09",
+  "lastUpdated": "2026-12-17",
   "appPrivacyAnswer": "Data Not Collected",
   "dataCollected": [],
+  "dataNotes": [
+    "No servers: the app makes no network requests of its own and works fully offline.",
+    "No third-party SDKs, and nothing is shared with anyone.",
+    "No permissions: the app never asks for your camera, microphone, location, contacts or photos."
+  ],
   "thirdParties": [
     {
       "name": "Apple StoreKit",
       "purpose": "Handles the one-time, non-consumable in-app purchase. Apple processes the payment and keeps the purchase record with your Apple Account under Apple's own privacy policy."
     }
   ],
-  "retention": "Your progress is stored on your device only. Deleting Sticker Post from your device deletes all of its data. Your purchase stays with your Apple Account.",
-  "children": "Sticker Post does not collect data from anyone, including children under 13. The app has no chat, no public profiles and no named leaderboards."
+  "retention": "Your progress is stored on your device only, and so are your settings, such as sound and haptics. They never leave your device. Deleting Sticker Post from your device deletes all of its data. Your purchase stays with your Apple Account.",
+  "purchase": "Chapter 1 is free. One optional, one-time purchase, “the whole notebook”, unlocks chapters 2 to 20. Apple handles the purchase and any restore entirely through the App Store: we never receive your payment details or learn who you are. Family Sharing is on for this purchase. Every purchase button sits behind a parent gate (a multiplication question).",
+  "children": "Sticker Post is made for all ages, including children. Because it collects no data from anyone, it collects none from children either. In the United States, the Children’s Online Privacy Protection Act (COPPA) governs personal information collected online from children under 13; Sticker Post collects none. In the European Union, the General Data Protection Regulation (GDPR), including its extra protection for children’s data (often called GDPR-K), governs personal data; Sticker Post collects none.",
+  "about": "Sticker Post is a calm puzzle game for all ages, including children, on iPhone and iPad. A pigeon postman walks across a notebook page, and you place stickers to guide him to the mailbox. Chapter 1 is free, and the game works fully offline.",
+  "faq": [
+    {
+      "question": "How do I restore my purchase?",
+      "answer": "Open the offer page in Sticker Post and tap the round-arrow Restore button. Make sure you are signed in with the same Apple ID you used to buy the whole notebook."
+    },
+    {
+      "question": "My purchase did not unlock the chapters.",
+      "answer": "First tap Restore on the offer page. If chapters 2 to 20 are still locked, check that Screen Time or Ask to Buy is not blocking the purchase or still waiting for a parent’s approval. Still stuck? Email us at the address below."
+    },
+    {
+      "question": "How do I reset my progress?",
+      "answer": "Delete Sticker Post and install it again. Your progress is stored only on your device, so deleting the app deletes it. Your purchase is not lost: tap Restore after you reinstall."
+    },
+    {
+      "question": "Does Sticker Post need the internet?",
+      "answer": "No. The game works fully offline. Only the purchase uses the internet, through the App Store."
+    },
+    {
+      "question": "How do I get a refund?",
+      "answer": "Refunds are handled by Apple, not by us. You can ask for one at",
+      "link": { "label": "reportaproblem.apple.com", "url": "https://reportaproblem.apple.com/" }
+    }
+  ]
 }
