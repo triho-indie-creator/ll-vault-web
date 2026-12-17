@@ -13,6 +13,23 @@ function yourData(app) {
   return html`<p>The data ${app.name} collects is listed in the <a href="/${app.slug}/privacy/">${app.name} privacy policy</a>. You can ask us to delete it at any time.</p>`;
 }
 
+/** A link from an answer to an outside page, opened in a new tab like other outside links. */
+const outside = (l) => html` <a href="${l.url}" target="_blank" rel="noopener">${l.label}<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>`;
+
+/** Common questions from apps/<slug>.json, shown before the contact details. */
+function faq(app) {
+  if (!app.faq?.length) return '';
+  return html`<section id="questions" aria-labelledby="h-questions">
+      <h2 id="h-questions">Common questions</h2>
+      <div class="qa-list">${app.faq.map((qa) => html`
+        <div class="qa">
+          <h3>${qa.question}</h3>
+          <p>${qa.answer}${qa.link ? html`${outside(qa.link)}.` : ''}</p>
+        </div>`)}
+      </div>
+    </section>`;
+}
+
 /** @returns {string} */
 export function renderAppSupport({ site, app }) {
   const main = html`
@@ -20,8 +37,10 @@ export function renderAppSupport({ site, app }) {
   <div class="head">
     <p class="eyebrow">${app.name}</p>
     <h1>${app.name} Support</h1>
+    ${app.about ? html`<p class="lede">${app.about}</p>` : ''}
   </div>
   <div class="body">
+    ${faq(app)}
     <section id="contact" aria-labelledby="h-contact">
       <h2 id="h-contact">Contact us</h2>
       <p>Email ${site.supportEmail} and we will reply within ${site.responseTime}.</p>
@@ -49,6 +68,8 @@ export function renderAppSupport({ site, app }) {
     path: `/${app.slug}/support/`,
     site, app, current: 'support', main, noindex: !app.listed,
     title: `${app.name} Support`,
-    description: `Contact ${app.name} support, and ask for your data to be deleted or your consent withdrawn.`,
+    description: app.faq?.length
+      ? `Help with ${app.name}: answers to common questions, how to contact support, and how to ask about your data.`
+      : `Contact ${app.name} support, and ask for your data to be deleted or your consent withdrawn.`,
   });
 }

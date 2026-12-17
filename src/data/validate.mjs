@@ -127,6 +127,33 @@ export function validateApp(app, file, baseName) {
   c.string(app, 'retention');
   c.string(app, 'children');
 
+  // Optional copy: a paragraph about the app (support page), extra facts under "Data
+  // collected", an "In-app purchase" section, and common questions (support page).
+  if ('about' in app) c.string(app, 'about');
+  if ('purchase' in app) c.string(app, 'purchase');
+  // c.array() returns a truthy value when it fails, so the list checks test Array.isArray.
+  if ('dataNotes' in app) {
+    if (Array.isArray(app.dataNotes)) c.stringList(app, 'dataNotes');
+    else c.fail('dataNotes', `must be a list, got ${typeName(app.dataNotes)}.`);
+  }
+  if ('faq' in app && !Array.isArray(app.faq)) c.fail('faq', `must be a list, got ${typeName(app.faq)}.`);
+  else if ('faq' in app) {
+    app.faq.forEach((qa, i) => {
+      const prefix = `faq[${i}].`;
+      if (!isPlainObject(qa)) return c.fail(`faq[${i}]`, `must be an object with question and answer, got ${typeName(qa)}.`);
+      c.string(qa, 'question', prefix);
+      c.string(qa, 'answer', prefix);
+      if ('link' in qa) {
+        if (!isPlainObject(qa.link)) return c.fail(`${prefix}link`, `must be an object with label and url, got ${typeName(qa.link)}.`);
+        c.string(qa.link, 'label', `${prefix}link.`);
+        if (c.string(qa.link, 'url', `${prefix}link.`) && !isHttpsUrl(qa.link.url)) {
+          c.fail(`${prefix}link.url`, `must be an absolute https URL, got "${qa.link.url}".`);
+        }
+      }
+      return undefined;
+    });
+  }
+
   if (c.array(app, 'thirdParties')) {
     app.thirdParties.forEach((tp, i) => {
       const prefix = `thirdParties[${i}].`;

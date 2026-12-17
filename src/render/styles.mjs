@@ -242,6 +242,8 @@ html:has(main.home) .site{position:sticky;top:0;z-index:5;background:color-mix(i
 .qa h3::before{content:"Q";flex:none;display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:999px;
   background:var(--sun);font-size:.875rem;font-weight:var(--display)}
 .qa p{margin:0;color:var(--muted)}
+.qa-list{display:grid;gap:var(--s3);margin-top:var(--s4)}
+.qa-list .qa{padding:var(--s4)}
 .values{padding:var(--s8) 0;background:var(--surface);border-top:1px solid var(--divider);border-bottom:1px solid var(--divider)}
 .value-grid{list-style:none;margin:var(--s6) 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
 .value{margin:0;padding:var(--s5);background:var(--bg);border:2px solid var(--text);border-radius:var(--r2)}
