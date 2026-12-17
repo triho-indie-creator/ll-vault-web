@@ -127,6 +127,15 @@ Each app is exactly one JSON file in `apps/`. Every field is required, except th
 | `faq[].question` | `"How do I restore my purchase?"` | The question, as a reader would ask it. |
 | `faq[].answer` | `"Open the offer page …"` | The answer, in one to three plain sentences. |
 | `faq[].link` | `{ "label": "reportaproblem.apple.com", "url": "https://reportaproblem.apple.com/" }` | Optional. An outside https link shown after the answer, opened in a new tab. |
+| `card` | `{ "kind": "Game", "tagline": "…", … }` | Optional. The app's big card in "Apps and games" on the home page, shown among the products of `products/` in one `order`, with an App Store button and the app's own Support and Privacy policy pages. Without it a listed app gets the small card. |
+| `card.kind` | `"Game"` | What it is, shown above the name. |
+| `card.tagline` | `"A calm sticker puzzle with a pigeon postman"` | One line under the name; also the "Latest release" line when the card is first. |
+| `card.description` | `"A pigeon postman walks across your notebook …"` | Two plain sentences about the app. |
+| `card.platforms` | `["iPhone", "iPad"]` | At least one platform. |
+| `card.highlights` | `["First notebook free", "No ads"]` | Short tags; may be empty. Only claims that are true of the released app. |
+| `card.art` | `"post-page"` | Optional. A drawing from `PRODUCT_ART` in `src/render/art/products.mjs`; without it the plain drawing. |
+| `card.order` | `1` | Optional. Place among all cards, 1 first; shared with `products/<slug>.json` `order`. |
+| `card.storeUrl` | `"https://apps.apple.com/app/id…"` | The App Store link. Required once `listed` is `true`: an app is never shown before it is released. |
 
 ### Add an app
 

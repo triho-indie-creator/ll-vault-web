@@ -27,7 +27,7 @@ const productCard = (p) => html`
           <meta itemprop="description" content="${p.description}">
           <meta itemprop="applicationCategory" content="${p.kind}">
           <meta itemprop="operatingSystem" content="${p.platforms.join(', ')}">
-          <meta itemprop="url" content="${p.links[0].url}">${p.links.slice(1).map((l) => html`
+          <meta itemprop="url" content="${p.links[0].url}">${p.links.slice(1).filter((l) => !l.local).map((l) => html`
           <meta itemprop="sameAs" content="${l.url}">`)}
           <div class="feature-art">${(PRODUCT_ART[p.art] ?? plainArt)()}</div>
           <div class="feature-body">
@@ -37,7 +37,9 @@ const productCard = (p) => html`
             <p class="desc">${p.description}</p>
             ${tags(p.highlights)}
             <ul class="links">${p.links.map((l, i) => html`
-              <li><a class="pill${i === 0 ? ' solid' : ''}" href="${l.url}" target="_blank" rel="noopener">${l.label}<span class="sr-only"> for ${p.name} (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></li>`)}
+              <li>${l.local
+    ? html`<a class="pill${i === 0 ? ' solid' : ''}" href="${l.url}">${l.label}<span class="sr-only"> for ${p.name}</span></a>`
+    : html`<a class="pill${i === 0 ? ' solid' : ''}" href="${l.url}" target="_blank" rel="noopener">${l.label}<span class="sr-only"> for ${p.name} (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>`}</li>`)}
             </ul>
           </div>
         </li>`;
@@ -116,7 +118,8 @@ function faq(site, shown) {
 
 /** @returns {string} */
 export function renderHome({ site, apps, products = [] }) {
-  const listed = apps.filter((a) => a.listed);
+  // Apps with a card are among the products; the rest get the plain card.
+  const listed = apps.filter((a) => a.listed && !a.card);
   const shown = products.filter((p) => p.listed);
   const main = html`
 <div class="hero-band" itemscope itemtype="https://schema.org/Organization">
