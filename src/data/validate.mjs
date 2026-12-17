@@ -27,7 +27,11 @@ export function isIsoDate(value) {
 }
 
 function makeChecker(file, errors) {
-  const fail = (field, message) => errors.push(new BuildError({ file, field, message }));
+  // Returns false, so `if (c.string(…))` and `if (c.array(…))` read as "the check passed".
+  const fail = (field, message) => {
+    errors.push(new BuildError({ file, field, message }));
+    return false;
+  };
   return {
     fail,
     string(obj, key, prefix = '') {
@@ -105,6 +109,39 @@ export function validateSite(site, file = 'site.json') {
 }
 
 /**
+ * The optional home page card of an app (the same pitch a product in products/ has). A listed
+ * app with a card needs its App Store link: an app that is not released is never shown.
+ */
+function validateCard(app, c) {
+  if (!isPlainObject(app.card)) return c.fail('card', `must be an object, got ${typeName(app.card)}.`);
+  const card = app.card;
+  for (const key of ['kind', 'tagline', 'description']) c.string(card, key, 'card.');
+  const list = (key, min) => {
+    if (!(key in card)) return c.fail(`card.${key}`, 'is required (a list of short texts).');
+    if (!Array.isArray(card[key])) return c.fail(`card.${key}`, `must be a list, got ${typeName(card[key])}.`);
+    card[key].forEach((v, i) => {
+      if (typeof v !== 'string' || v.trim() === '') c.fail(`card.${key}[${i}]`, 'must be a non-empty string.');
+    });
+    if (card[key].length < min) c.fail(`card.${key}`, `needs at least ${min} entry.`);
+    return true;
+  };
+  list('platforms', 1);
+  list('highlights', 0);
+  if ('art' in card) c.string(card, 'art', 'card.');
+  if ('order' in card && !(Number.isInteger(card.order) && card.order >= 1)) {
+    c.fail('card.order', `must be a whole number from 1 (1 is shown first), got ${JSON.stringify(card.order)}.`);
+  }
+  if ('storeUrl' in card) {
+    if (c.string(card, 'storeUrl', 'card.') && !isHttpsUrl(card.storeUrl)) {
+      c.fail('card.storeUrl', `must be an absolute https URL such as "https://apps.apple.com/app/id123", got "${card.storeUrl}".`);
+    }
+  } else if (app.listed === true) {
+    c.fail('card.storeUrl', 'is required when listed is true: add the App Store link once the app is released, or set listed to false.');
+  }
+  return true;
+}
+
+/**
  * Validates one parsed apps/<slug>.json.
  * @param {unknown} app
  * @param {string} file path shown in errors, e.g. "apps/stickerpost.json"
@@ -131,13 +168,8 @@ export function validateApp(app, file, baseName) {
   // collected", an "In-app purchase" section, and common questions (support page).
   if ('about' in app) c.string(app, 'about');
   if ('purchase' in app) c.string(app, 'purchase');
-  // c.array() returns a truthy value when it fails, so the list checks test Array.isArray.
-  if ('dataNotes' in app) {
-    if (Array.isArray(app.dataNotes)) c.stringList(app, 'dataNotes');
-    else c.fail('dataNotes', `must be a list, got ${typeName(app.dataNotes)}.`);
-  }
-  if ('faq' in app && !Array.isArray(app.faq)) c.fail('faq', `must be a list, got ${typeName(app.faq)}.`);
-  else if ('faq' in app) {
+  if ('dataNotes' in app) c.stringList(app, 'dataNotes');
+  if ('faq' in app && c.array(app, 'faq')) {
     app.faq.forEach((qa, i) => {
       const prefix = `faq[${i}].`;
       if (!isPlainObject(qa)) return c.fail(`faq[${i}]`, `must be an object with question and answer, got ${typeName(qa)}.`);
@@ -153,6 +185,7 @@ export function validateApp(app, file, baseName) {
       return undefined;
     });
   }
+  if ('card' in app) validateCard(app, c);
 
   if (c.array(app, 'thirdParties')) {
     app.thirdParties.forEach((tp, i) => {

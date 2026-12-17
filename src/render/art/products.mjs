@@ -4,6 +4,7 @@
 // (aria-hidden); the text beside it says what it shows.
 import { raw } from '../html.mjs';
 import { miniRivet } from './scenes.mjs';
+import { STICKER_POST_STAMP } from './stickerpost.mjs';
 
 const deco = (viewBox, body) => raw(`<svg viewBox="${viewBox}" aria-hidden="true" focusable="false">
 ${body}
@@ -102,6 +103,7 @@ ${miniRivet(78, 270, { s: 0.82, arm: 'up', wave: true })}`;
 export const PRODUCT_ART = Object.freeze({
   hatchling: () => deco('0 0 400 300', HATCHLING),
   cinema: () => deco('0 0 400 300', CINEMA),
+  'sp-stamp': () => deco('0 0 400 300', STICKER_POST_STAMP),
 });
 
 /** The plain icon of a card with no drawing of its own: a sun-yellow app tile. */

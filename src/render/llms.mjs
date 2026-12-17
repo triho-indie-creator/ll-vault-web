@@ -23,10 +23,11 @@ export function renderLlms({ site, apps, products = [] }) {
   if (shown.length > 0 || listed.length > 0) {
     lines.push('## Products', '');
     for (const p of shown) {
-      lines.push(`- [${p.name}](${p.links[0].url}): ${p.kind}, ${p.platforms.join(', ')}. ${p.tagline}. ${p.description}`);
-      for (const l of p.links.slice(1)) lines.push(`  - [${l.label}](${l.url})`);
+      const abs = (l) => (l.local ? `${base}${l.url}` : l.url);
+      lines.push(`- [${p.name}](${abs(p.links[0])}): ${p.kind}, ${p.platforms.join(', ')}. ${p.tagline}. ${p.description}`);
+      for (const l of p.links.slice(1)) lines.push(`  - [${l.label}](${abs(l)})`);
     }
-    for (const a of listed) {
+    for (const a of listed.filter((x) => !x.card)) {
       lines.push(`- ${a.name}: [privacy policy](${base}/${a.slug}/privacy/), [support](${base}/${a.slug}/support/)`);
     }
     lines.push('');
