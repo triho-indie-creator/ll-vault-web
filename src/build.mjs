@@ -91,7 +91,7 @@ export function checkProductArt(products) {
     .filter((p) => p.art !== undefined && !known.includes(p.art))
     .map((p) => new BuildError({
       file: p.file,
-      field: 'art',
+      field: p.artField ?? 'art',
       message: `"${p.art}" is not a known drawing. Use one of: ${known.join(', ')}; or remove the field for the plain icon.`,
     }));
 }

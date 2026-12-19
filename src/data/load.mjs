@@ -84,6 +84,33 @@ export function sortProducts(products) {
 }
 
 /**
+ * An app with a `card` as a home page product: its pitch, then the App Store link (outside,
+ * once released) and its own support and privacy pages on this site. Pure; exported for tests.
+ * @param {{ slug: string, name: string, listed: boolean, file: string, card: object }} app
+ */
+export function appAsProduct(app) {
+  const { card } = app;
+  return {
+    slug: app.slug,
+    name: app.name,
+    listed: app.listed,
+    file: app.file,
+    kind: card.kind,
+    tagline: card.tagline,
+    description: card.description,
+    platforms: card.platforms,
+    highlights: card.highlights,
+    ...(card.art === undefined ? {} : { art: card.art, artField: 'card.art' }),
+    ...(card.order === undefined ? {} : { order: card.order }),
+    links: [
+      ...(card.storeUrl ? [{ label: 'App Store', url: card.storeUrl }] : []),
+      { label: 'Support', url: `/${app.slug}/support/`, local: true },
+      { label: 'Privacy policy', url: `/${app.slug}/privacy/`, local: true },
+    ],
+  };
+}
+
+/**
  * @param {string} root project directory
  * @returns {{ site: object, apps: object[], products: object[], publishedUrls: { path: string, line: number }[], headers: string }}
  */
@@ -106,10 +133,15 @@ export function loadProject(root) {
   const ogImage = readOgImage(root, errors);
 
   if (errors.length > 0) throw new BuildFailure(errors);
+  const apps = loaded.map(({ file, app }) => ({ ...app, file }));
   return {
     site: siteJson.value,
-    apps: loaded.map(({ file, app }) => ({ ...app, file })),
-    products: sortProducts(products.map(({ file, app }) => ({ ...app, file }))),
+    apps,
+    // Home page cards: products from products/ and apps with a card, in one `order`.
+    products: sortProducts([
+      ...products.map(({ file, app }) => ({ ...app, file })),
+      ...apps.filter((a) => a.card).map(appAsProduct),
+    ]),
     publishedUrls: published.urls,
     headers,
     ogImage,

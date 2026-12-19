@@ -67,6 +67,10 @@ System stack (`--font`): `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 - A meaningful SVG has `role="img"` and `aria-labelledby` pointing to its first-child `<title id>` describing what it shows (hero mascot, each scene). A decorative SVG (header head mark, card icon, 404 art, any duplicate) has `aria-hidden="true" focusable="false"`. Enforced by `tests/art.test.mjs`.
 - Flat look: 2–4px ink outlines, flat fills, no gradients or 3D shading. Depth comes from flat layers only: a pale far skyline (`.far`, 30%), soft cast shadows (`.shade`, 10% ink) and white highlights (`.hl`, 60%). A small Rivet (`miniRivet`) works in every station. Scene frames tilt ±0.8°. Art takes no pointer events, so its `<title>` never shows as a browser tooltip. Scene frames: 2px ink border, `--r3` radius, 6px offset ink shadow.
 
+### A product's own art
+
+A product's card drawing may use the product's own colours when it copies the product's real art, so the card matches its store icon and screenshots. Sticker Post (`src/render/art/stickerpost.mjs`) copies the game's vector pigeon, rainbow and spring stickers and stamp from its repository (`src/art/*.tsx`, colours from `src/art/palette.ts`). Those colours are `--sp-*` custom properties on the drawing's `.sp` group in `src/render/styles.mjs`, never on `:root`; `.p-name` fills, `.s-name` strokes (stroke width on the shape). The site's own tokens stay as above.
+
 ## Surfaces and components
 
 - **Header**: decorative logo mark (`logoMark()`) + "LLVault Studio" wordmark (link to `/`, 48px); home shows "Games · Apps · Web"; app pages add the app nav "Privacy | Support" with `aria-current="page"` and a 3px sun underline bar.

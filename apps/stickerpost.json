@@ -1,7 +1,7 @@
 {
   "slug": "stickerpost",
   "name": "Sticker Post",
-  "listed": false,
+  "listed": true,
   "lastUpdated": "2026-12-17",
   "appPrivacyAnswer": "Data Not Collected",
   "dataCollected": [],
@@ -40,7 +40,29 @@
     {
       "question": "How do I get a refund?",
       "answer": "Refunds are handled by Apple, not by us. You can ask for one at",
-      "link": { "label": "reportaproblem.apple.com", "url": "https://reportaproblem.apple.com/" }
+      "link": {
+        "label": "reportaproblem.apple.com",
+        "url": "https://reportaproblem.apple.com/"
+      }
     }
-  ]
+  ],
+  "card": {
+    "kind": "Game",
+    "tagline": "A calm sticker puzzle with a pigeon postman",
+    "description": "A pigeon postman walks across your notebook by himself. Stick rainbows, springs and cats on the page to bring every letter home.",
+    "platforms": [
+      "iPhone",
+      "iPad"
+    ],
+    "highlights": [
+      "First notebook free",
+      "234 puzzles",
+      "No ads",
+      "No account",
+      "Works offline"
+    ],
+    "storeUrl": "https://apps.apple.com/app/sticker-post-pigeon-puzzle/id6848681556",
+    "art": "sp-stamp",
+    "order": 1
+  }
 }
