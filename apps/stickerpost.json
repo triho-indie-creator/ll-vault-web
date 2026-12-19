@@ -2,12 +2,12 @@
   "slug": "stickerpost",
   "name": "Sticker Post",
   "listed": true,
-  "lastUpdated": "2026-12-17",
+  "lastUpdated": "2026-12-19",
   "appPrivacyAnswer": "Data Not Collected",
   "dataCollected": [],
   "dataNotes": [
     "No servers: the app makes no network requests of its own and works fully offline.",
-    "No third-party SDKs, and nothing is shared with anyone.",
+    "No analytics, advertising or tracking SDKs, and nothing is shared with anyone. The open-source libraries inside the app send us nothing.",
     "No permissions: the app never asks for your camera, microphone, location, contacts or photos."
   ],
   "thirdParties": [

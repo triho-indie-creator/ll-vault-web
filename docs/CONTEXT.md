@@ -5,7 +5,7 @@ Overwritten each session; not a log.
 ## Waiting for the owner
 
 - 2026-12-19 — Look at the live home page and the two Sticker Post pages on iPhone Safari (`docs/RELEASE.md` step 9).
-- 2026-12-19 — The pre-submission row for Sticker Post in `docs/RELEASE.md` is still empty (AC14): record the date, version (build) and `confirmed` if the checklist was run.
+- 2026-12-19 — Sticker Post row in `docs/RELEASE.md` filled for 1.0.0 (3), not yet `confirmed` (AC14): send a fresh test to support@llvault.com (last recorded test: 2026-12-09), then write `confirmed`.
 
 ## In progress
 
@@ -20,6 +20,7 @@ Overwritten each session; not a log.
 - 2026-12-09 — Support mail: reply time is now 5 business days (deployed). Email Worker `llvault-support-mail` (`workers/support-mail/`) is deployed and the `support` routing rule points to it; it forwards to the owner's mailbox (secret `FORWARD_TO`) and sends the acknowledgement from support@llvault.com. Tested from iCloud: forwarded and acknowledged. Manual replies go out as support@llvault.com through Resend (Gmail "Send mail as"). Mailjet was removed, DNS cleaned. Redeploy the Worker whenever `responseTime` or `siteName` changes.
 - 2026-12-17 — Sticker Post home card prepared (`card` in `apps/stickerpost.json`, order 1; Genlar 2, CineTrack 3), hidden while `listed: false`. Round 1 drawings turned down; round 2 copies the game's vector art (`src/render/art/stickerpost.mjs`). The owner chose C (`sp-stamp`, the App Store icon) on `docs/design/2026-12-17-stickerpost-home-card-board.html`; D was dropped.
 - 2026-12-19 — Sticker Post 1.0.0 is on the App Store and the site that lists it is live: pull request #5 merged into `main` and deployed to production at the owner's request; the live pages were byte-identical to `dist/`.
+- 2026-12-19 — Sticker Post privacy wording (owner): "No third-party SDKs" became "No analytics, advertising or tracking SDKs…", because the build links open-source libraries (React Native, Expo, Skia, AsyncStorage, expo-iap). None declares collected data and the game code calls only Apple StoreKit for the purchase. "Last updated" moved to 2026-12-19.
 - 2026-12-19 — Sticker Post listed: `listed: true`, `card.storeUrl` set, `/privacy/` legal text snapshot updated. The card took `index.html` over its 120 KB limit, so unused `.p-*`/`.s-*` classes were removed and the stamp holes became round-cap dots. The page is now 121,910 of 122,880 bytes: the next home page card needs room made first.
 
 - `npm run build` is the real build (T3). All five page kinds are complete (T4, T5); copy follows the UX spec.
