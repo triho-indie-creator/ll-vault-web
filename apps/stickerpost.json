@@ -1,7 +1,7 @@
 {
   "slug": "stickerpost",
   "name": "Sticker Post",
-  "listed": false,
+  "listed": true,
   "lastUpdated": "2026-12-17",
   "appPrivacyAnswer": "Data Not Collected",
   "dataCollected": [],
@@ -61,6 +61,7 @@
       "No account",
       "Works offline"
     ],
+    "storeUrl": "https://apps.apple.com/app/sticker-post-pigeon-puzzle/id6848681556",
     "art": "sp-stamp",
     "order": 1
   }
