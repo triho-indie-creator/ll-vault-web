@@ -144,7 +144,7 @@ version and build number, and the word `confirmed`. Do not submit while an item 
 
 | Date | App | Version (build) | Result |
 |---|---|---|---|
-| | Sticker Post | | |
+| 2026-12-19 | Sticker Post | 1.0.0 (3) | Checked after release, against the submitted archive and the App Store page: App Privacy answer, collected data, privacy manifests and live pages agree. Third-party SDK wording corrected the same day. Open for the owner: a fresh support mail test |
 
 ## App Store Connect URLs
 
