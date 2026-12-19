@@ -65,15 +65,18 @@ function spring() {
 ${plate(top)}<rect class="p-springlight" x="8" y="${top + 1.5}" width="24" height="2.6" rx="1.3"/>${plate(37)}`;
 }
 
+/** A round hole: a zero-length line that the round stroke cap of the .s-* classes draws as a dot. */
+const dot = ([x, y]) => `M${x} ${y}h0`;
+
 const STAMP_HOLES = [0, 1, 2, 3, 4]
   .flatMap((i) => [[10 + i * 7, 8], [10 + i * 7, 40], [8, 10 + i * 7], [40, 10 + i * 7]])
-  .map(([cx, cy]) => `M${cx - 1.7} ${cy} a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 Z`)
-  .join(' ');
+  .map(dot)
+  .join('');
 
 /** A postage stamp to collect: perforated edge and a little bird. */
 const stamp = () => `<rect class="p-shadow" x="9" y="11" width="32" height="32" rx="2"/>
 <rect class="p-stamppaper" x="8" y="8" width="32" height="32" rx="2"/>
-<path class="p-paper" d="${STAMP_HOLES}"/>
+<path class="s-paper" stroke-width="3.4" d="${STAMP_HOLES}"/>
 <rect class="p-stampfill" x="12" y="12" width="24" height="24" rx="1.5"/>
 <rect class="s-stampedge" stroke-width="1.2" x="12" y="12" width="24" height="24" rx="1.5"/>
 <path class="p-white" d="M17 28 Q16 21 22 20 Q23 16 27 17 Q31 18 30 22 L33 23 L30 24.5 Q30 31 23 31 Q18 31 17 28 Z"/>
@@ -93,7 +96,7 @@ function iconStamp(size) {
   const scale = (size * 0.46) / 48;
   return `<rect class="p-stampfill" x="0" y="0" width="${size}" height="${size}" rx="${size * 0.03}"/>
 <rect class="p-stamppaper" x="${m}" y="${m}" width="${inner}" height="${inner}"/>
-${holes.map(([x, y]) => `<circle class="p-stampfill" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hole.toFixed(1)}"/>`).join('')}
+<path class="s-stampfill" stroke-width="${(2 * hole).toFixed(1)}" d="${holes.map(([x, y]) => dot([+x.toFixed(1), +y.toFixed(1)])).join('')}"/>
 <rect class="p-paper" x="${m + pad}" y="${m + pad}" width="${(inner - 2 * pad).toFixed(1)}" height="${(inner - 2 * pad).toFixed(1)}" rx="${size * 0.02}"/>
 <g transform="translate(${(size / 2 - 24 * scale).toFixed(1)} ${(size / 2 - 18 * scale).toFixed(1)}) scale(${scale.toFixed(3)})">${pigeon()}</g>`;
 }
